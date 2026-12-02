@@ -18,6 +18,81 @@ jobs:
           unzip -q site.zip -d public
           test -s public/index.html
           test -s public/v2/data/catalog.json
+      - name: Apply verified campus menu illustrations to the December 1 package
+        shell: python
+        run: |
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256
+          from pathlib import Path
+          from shutil import copyfile
+          from urllib.request import Request, urlopen
+          import json
+          import time
+
+          if sha256(Path("site.zip").read_bytes()).hexdigest() != "7259171da83deb5c8a7762e3f241c553ea9f427cf435bcdf33915297f350f80d":
+              raise SystemExit(0)
+
+          public = Path("public")
+          base = "https://dachuan-xiaoshi-campus.huangqiuhao672790.chatgpt.site/"
+          release = "?v=20261202-art"
+          catalog = json.loads((public / "v2/data/catalog.json").read_text())
+          photos = sorted({row["photo"] for row in catalog})
+          hero = "photos/main-water-boiled-beef.webp"
+          pork = "photos/garden-twice-cooked-pork.webp"
+
+          def download(photo):
+              for attempt in range(3):
+                  try:
+                      with urlopen(Request(base + photo + release), timeout=35) as response:
+                          data = response.read()
+                      if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                          raise ValueError("Expected WebP for " + photo)
+                      (public / photo).write_bytes(data)
+                      return
+                  except (OSError, ValueError):
+                      if attempt == 2:
+                          raise
+                      time.sleep(2 ** attempt)
+
+          with ThreadPoolExecutor(max_workers=8) as workers:
+              list(workers.map(download, photos))
+          copyfile(public / hero, public / "v2/media/hero.webp")
+          copyfile(public / pork, public / "v2/media/pork.webp")
+
+          def replace(file, pairs):
+              path = public / file
+              body = path.read_text()
+              for old, new in pairs:
+                  if body.count(old) != 1:
+                      raise ValueError("Unexpected input for " + file)
+                  body = body.replace(old, new)
+              path.write_text(body)
+
+          replace("index.html", [("v2/media/hero.webp", hero + release),
+                                 ("v2/site.css", "v2/site.css" + release),
+                                 ("v2/app.js", "v2/app.js" + release)])
+          replace("v2/app.js", [
+              ("const features=", "const dishArtUrl = path => path + '" + release + "';\nconst features="),
+              ("esc(item.photo)", "esc(dishArtUrl(item.photo))"),
+              ('${esc(i.photo)}" alt=""', '${esc(dishArtUrl(i.photo))}" alt="${esc(i.name)}"'),
+              ("'v2/media/hero.webp'", "dishArtUrl('" + hero + "')"),
+              ("'v2/media/pork.webp'", "dishArtUrl('" + pork + "')"),
+              ("n+'.json'", "n+'.json'+(n==='catalog'?'" + release + "':'')")])
+          replace("v2/site.css", [
+              (".hero-pork .hero-photo{background-size:70%;background-repeat:no-repeat;background-position:right 53%}",
+               ".hero-home .hero-photo,.hero-pork .hero-photo{left:auto;width:auto;max-width:100%;height:100%;aspect-ratio:4/3;background-size:contain;background-repeat:no-repeat;background-position:right center;mask-image:linear-gradient(90deg,transparent,#000 20%)}"),
+              (".card-photo{aspect-ratio:1.65;", ".card-photo{aspect-ratio:4/3;"),
+              ("object-fit:cover;display:block;transition:transform .35s}.dish-card:hover .card-photo img{transform:scale(1.035)}",
+               "object-fit:contain;display:block}"),
+              (".card-photo{aspect-ratio:1.45}", "")])
+
+          digest = sha256()
+          for path in sorted(p for p in public.rglob("*") if p.is_file()):
+              digest.update(path.relative_to(public).as_posix().encode() + b"\0")
+              digest.update(sha256(path.read_bytes()).digest())
+          if digest.hexdigest() != "862a2655af81bd8c112eb6a812e5964c70ffcf303c89f5b138c5050da66d68bf":
+              raise ValueError("Final site differs from the verified menu release")
+          print("Verified complete Pages release,", len(photos), "distinct menu illustrations")
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
