@@ -1,12 +1,11 @@
 # 大川小食
 
-[打开大川小食 · DeepSeek 美食问答](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/)
+[打开大川小食](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/) · [打开小食 AI](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/#ai)
 
-描述想吃的菜、预算、校区和校内外范围，支持在上一轮基础上继续提问。检索结果提供可打开的来源。
+四川大学校园菜单、周边美食地图与选餐推荐。首页的菜单搜索和小食 AI 使用同一个 DeepSeek 搜索服务，可按校区、校内外、菜系和预算查找，回答附来源。访客可直接提问。
 
-- `food-chat.html` 是 GitHub Pages 首页。
-- `deepseek-search.mjs` 和 `public-food-api.mjs` 是线上搜索逻辑与 HTTP 接口的源码。
-- `food-search-backend.zip` 包含可运行的后端、数据、接口测试、数据库迁移和本地运行说明。解压后用 Node.js 22.13 或更高版本执行 `node --test`、`node local.mjs`。
-- `site.zip` 保存旧版校园菜单地图。
+`site.zip` 保存完整网站，包括探索、地图、小食 AI、广场、我的、菜单与插画。GitHub Pages 发布时先解包，再应用 `pages-search.zip` 中的搜索更新。个人地图、收藏与备注仍保存在当前浏览器。
 
-[在线后端](https://dachuan-xiaoshi-campus.huangqiuhao672790.chatgpt.site/) 负责调用 DeepSeek 和限流，密钥由运行环境提供。访客无需登录或填写 API 密钥。
+`deepseek-search.mjs`、`public-food-api.mjs` 和 `food-search-backend.zip` 提供搜索服务源码、公开数据、数据库迁移与本地运行说明。服务端环境负责密钥与限流。[在线服务](https://dachuan-xiaoshi-campus.huangqiuhao672790.chatgpt.site/)
+
+后端压缩包解压后，可使用 Node.js 22.13 或更高版本运行 `node --test` 和 `node local.mjs`。[原版目录检索的 100 题回归记录](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/checks/search-benchmark/)

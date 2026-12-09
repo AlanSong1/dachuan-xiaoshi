@@ -25,6 +25,27 @@ function validHistory(history) {
   );
 }
 
+const campusChoices=['望江校区','华西校区','江安校区'];
+const stringFilters=new Set(['campus','scope','place','area','meal','cuisine','category','goal','method','priceBasis','portion','distanceKind','sort']);
+const numericFilters=new Set(['minPrice','maxPrice','distanceM']);
+const booleanFilters=new Set(['fitness','strictMin','strictMax','priceInferred','venueOnly','dishOnly','fullMeal','campusRestaurant','weightedOnly']);
+const listFilters=new Set(['tastes','groups','excluded','excludedDishes','excludedTastes','excludedCuisines','terms','unsupported']);
+function validPreferences(value) {
+  return value==null || Array.isArray(value) && value.length<=12 &&
+    value.every(v=>typeof v==='string' && v.trim().length>0 && v.length<=128);
+}
+function validFilterMap(value) {
+  if (value==null) return true;
+  if (typeof value!=='object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([k,v])=>{
+    if (stringFilters.has(k)) return v===null || typeof v==='string' && v.length<=160;
+    if (numericFilters.has(k)) return v===null || Number.isFinite(v) && v>=0 && v<=1000000;
+    if (booleanFilters.has(k)) return v===null || typeof v==='boolean';
+    if (listFilters.has(k)) return v===null || Array.isArray(v) && v.length<=15 && v.every(t=>typeof t==='string' && t.length<=160);
+    return false;
+  });
+}
+
 export async function handleFoodSearch(request, env, data, readInput) {
   const origin = request.headers.get('Origin');
   const allowed = !origin || origin === new URL(request.url).origin || origin === pagesOrigin;
@@ -45,6 +66,13 @@ export async function handleFoodSearch(request, env, data, readInput) {
   const history = input?.history ?? [];
   if (!prompt || prompt.length > 1200 || !validHistory(history)) return reply(400, '请输入 1 至 1200 字的问题，并缩短对话记录后重试。');
   if ([prompt,...history.map(m=>m.content)].some(s=>/\bsk-[a-zA-Z0-9_-]{20,}/.test(s))) return reply(400, '请移除对话中的 API 密钥后再提交。');
+  const campus=input.campus, filters=input.filters??input.patch, previousConstraints=input.previousConstraints;
+  const webSearch=input.webSearch??input.search, thinking=input.thinking;
+  const {favorites,preferredTags}=input;
+  if (!validPreferences(favorites) || !validPreferences(preferredTags)) return reply(400,'偏好选项格式无效。');
+  if (campus!=null && !campusChoices.includes(campus) || !validFilterMap(filters) || !validFilterMap(previousConstraints) ||
+      webSearch!=null && typeof webSearch!=='boolean' || thinking!=null && typeof thinking!=='boolean')
+    return reply(400,'校区、筛选条件或搜索选项格式无效。');
   try {
     if (!await admitSearch(request, env)) {
       headers.set('Retry-After', '60');
@@ -52,7 +80,7 @@ export async function handleFoodSearch(request, env, data, readInput) {
     }
   } catch { return reply(503, '搜索服务暂时不可用，请稍后重试。'); }
   try {
-    const result = await answerFoodSearch({prompt, history, env, ...data});
+    const result = await answerFoodSearch({...data, prompt, history, env, campus, filters, previousConstraints, webSearch, thinking, favorites, preferredTags});
     return Response.json(result, {headers});
   } catch (e) {
     const safe = [400, 402, 422, 429, 502, 503, 504].includes(e?.status);
