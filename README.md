@@ -1,18 +1,32 @@
 # 大川小食
 
-[打开大川小食](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/) · [打开小食 AI](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/#ai)
+大川小食提供四川大学校园菜单、高德美食地图、DeepSeek 选餐和校园交流。
 
-四川大学校园菜单、周边美食地图与选餐推荐。首页的菜单搜索和小食 AI 使用同一个 DeepSeek 搜索服务，可按校区、校内外、菜系和预算查找，回答附来源。访客可直接提问。
+| 入口 | 用途 |
+| --- | --- |
+| [腾讯云用户站](https://sensible-skink-d3gg805bw0f8e108e-1555838367.ap-shanghai.app.tcloudbase.com/) | 浏览校园菜单与周边美食 |
+| [高德美食地图](https://sensible-skink-d3gg805bw0f8e108e-1555838367.ap-shanghai.app.tcloudbase.com/#map) | 在网页内拖动和缩放地图，切换校区、选择门店 |
+| [小食 AI](https://sensible-skink-d3gg805bw0f8e108e-1555838367.ap-shanghai.app.tcloudbase.com/#ai) | 通过腾讯云后端使用 DeepSeek 检索和对话 |
+| [GitHub Pages 前端预览](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/) | 网页预览，正式 AI 服务请使用腾讯云用户站 |
+| [团队注册](https://sensible-skink-d3gg805bw0f8e108e-1555838367.ap-shanghai.app.tcloudbase.com/auth?next=%2Fadmin&mode=signup) · [后台登录](https://sensible-skink-d3gg805bw0f8e108e-1555838367.ap-shanghai.app.tcloudbase.com/admin) | 申请大川小食运营后台访问权限 |
 
-## 同事加入开发者后台
+## 源码与测试
 
-首次访问选择「注册团队账号」，使用同一方式登录后，将申请编号发给项目负责人。负责人在「审核申请与管理团队成员」中核对并批准。成员可以查看运营统计，问答原文、导出和后台设置由负责人管理。[团队注册与登录](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/admin/)
+下载[完整生产源码包](https://github.com/BruceAutumn-Gloria/dachuan-xiaoshi/raw/refs/heads/main/dachuan-public-source.tar.gz)，解压后进入 `source/`。包内包含 Web 前端、高德交互、腾讯云 HTTP 后端、PostgreSQL 迁移、DeepSeek API 集成、本地检索及推荐、训练程序、测试、部署工具和 Android 包装器源码。DeepSeek 服务通过官方 API 调用。线上密钥、签名证书和用户数据由各自环境保管。
 
-同事可以自助注册站内账号，也可以使用 GitHub，或使用团队已在本项目腾讯云 CloudBase 开设的应用账号登记。拥有腾讯云企业目录的团队还可以启用 EIAM 登录。登录页显示各方式的开通状态。重新部署时，先执行 `dachuan-cloudbase-upgrade-team.sql`，再更新 HTTP 云函数。新环境使用 `dachuan-cloudbase-install.sql`，完整配置和构建步骤见 `dachuan-cloudbase-source.tar.gz` 中的 `DEPLOY-CLOUDBASE.md`。
+使用 Node.js 24、npm 和 Python 3。安装依赖后可以本地运行和测试。
 
-`site.zip` 保存完整网站，包括探索、地图、小食 AI、广场、我的、菜单与插画。GitHub Pages 发布时先解包，再应用 `pages-search.zip` 中的搜索更新。个人地图、收藏与备注仍保存在当前浏览器。
+```sh
+npm ci
+npm run build
+npm test
+npm start
+```
 
-`deepseek-search.mjs`、`public-food-api.mjs` 和 `food-search-backend.zip` 提供搜索服务源码、公开数据、数据库迁移与本地运行说明。服务端环境负责密钥与限流。[在线服务](https://dachuan-xiaoshi-campus.huangqiuhao672790.chatgpt.site/)
+开发站默认在 http://127.0.0.1:3000 。配置名见包内 `.env.example`。云端部署步骤见 `DEPLOY-CLOUDBASE.md`，云端发布可使用仓库中的 `dachuan-cloudbase-full.zip` 和适用的数据库迁移 SQL。[100 题搜索验证](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/checks/search-benchmark/)可查看本地搜索行为。
 
-后端压缩包解压后，可使用 Node.js 22.13 或更高版本运行 `node --test` 和 `node local.mjs`。[原版目录检索的 100 题回归记录](https://bruceautumn-gloria.github.io/dachuan-xiaoshi/checks/search-benchmark/)
+## 共创
 
+- **GitHub 代码协作**。可以 Fork 当前仓库、提 Issue 和 Pull Request。获得直接协作权限的同事从[仓库邀请页](https://github.com/BruceAutumn-Gloria/dachuan-xiaoshi/invitations)接受邀请。需要写权限时将 GitHub 用户名发给负责人。
+- **腾讯云后端开发**。已授权的共创者进入[项目 CloudBase 环境](https://tcb.cloud.tencent.com/dev?envId=sensible-skink-d3gg805bw0f8e108e#/cloud-function/overview)。同事可[注册腾讯云](https://cloud.tencent.com/register)，再将[账号 ID（UIN）](https://console.cloud.tencent.com/developer)给负责人，由负责人从 [CAM 协作者管理](https://console.cloud.tencent.com/cam/user/userType)授权。
+- **运营后台**。先注册团队账号，再登录，将申请编号发给负责人审核。
