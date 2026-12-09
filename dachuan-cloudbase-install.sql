@@ -275,6 +275,39 @@ $dc_ddl$;
   END IF;
 END
 $dc_migration$;
+DO $dc_migration$
+DECLARE applied text;
+BEGIN
+  SELECT sha256 INTO applied FROM dachuan_private.dc_pg_migrations WHERE name='002_ai_conversations.sql';
+  IF applied IS NULL THEN
+    EXECUTE $dc_ddl$CREATE TABLE dachuan_private.dc_ai_conversations (
+  id TEXT PRIMARY KEY,
+  owner_key TEXT NOT NULL,
+  title TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+CREATE INDEX dc_ai_owner_updated ON dachuan_private.dc_ai_conversations(owner_key,updated_at DESC,id);
+CREATE TABLE dachuan_private.dc_ai_turns (
+  conversation_id TEXT NOT NULL REFERENCES dachuan_private.dc_ai_conversations(id) ON DELETE CASCADE,
+  id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('chat','food')),
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  metadata TEXT NOT NULL CHECK (jsonb_typeof(metadata::jsonb)='object'),
+  created_at BIGINT NOT NULL,
+  PRIMARY KEY(conversation_id,id)
+);
+CREATE INDEX dc_ai_turn_time ON dachuan_private.dc_ai_turns(conversation_id,created_at,id);
+CREATE INDEX dc_ai_turn_admin_time ON dachuan_private.dc_ai_turns(created_at DESC,conversation_id,id);
+REVOKE ALL ON dachuan_private.dc_ai_conversations, dachuan_private.dc_ai_turns FROM PUBLIC;
+$dc_ddl$;
+    INSERT INTO dachuan_private.dc_pg_migrations(name,sha256) VALUES('002_ai_conversations.sql','62ac52d85f89e8cf7b7e655b7dfcf17dbc44d32fc1668a912d4602dc758acab8');
+  ELSIF applied <> '62ac52d85f89e8cf7b7e655b7dfcf17dbc44d32fc1668a912d4602dc758acab8' THEN
+    RAISE EXCEPTION 'Existing application migration checksum mismatch';
+  END IF;
+END
+$dc_migration$;
 -- No SQL string crosses the HTTP boundary. The manifest stores SQL authored at build time.
 CREATE TABLE IF NOT EXISTS dachuan_private.dc_rpc_operations (
   id text PRIMARY KEY,
@@ -317,6 +350,10 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
   (SELECT COUNT(*) FROM dc_square_marks m WHERE m.entry_id=e.id AND m.kind='like') AS likes,
   (SELECT COUNT(*) FROM dc_square_entries c WHERE c.parent_id=e.id AND c.status='approved') AS comments
   FROM dc_square_entries e JOIN social_profiles p ON p.id=e.author_id WHERE e.author_id=(($1->>0)::text) AND (e.parent_id IS NULL OR EXISTS (SELECT 1 FROM dc_square_entries parent WHERE parent.id=e.parent_id AND parent.status='approved')) ORDER BY e.id DESC LIMIT 21$dc_command$),
+('0c2c8af84e3529795c7253e2aa63b0a7f375e612f21d6265028dfcefe570f4c4', 7, true, true, $dc_command$SELECT conversation_id,id,created_at,kind,question,metadata,answer
+    FROM dc_ai_turns WHERE created_at>=(($1->>0)::bigint) AND created_at<(($1->>1)::bigint) AND
+    (created_at<(($1->>2)::bigint) OR (created_at=(($1->>3)::bigint) AND (conversation_id<(($1->>4)::text) OR (conversation_id=(($1->>5)::text) AND id<(($1->>6)::text)))))
+    ORDER BY created_at DESC,conversation_id DESC,id DESC LIMIT 4$dc_command$),
 ('0ee96fe8b5caa5efd3a4ff7ce19d09416a121316a0d74a0aed28a058b914b52d', 6, true, true, $dc_command$SELECT e.id,e.parent_id AS "parentId",e.topic,e.body AS text,e.created_at AS "createdAt",e.status,p.name AS "authorName",
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='save') AS saved,
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='like') AS liked,
@@ -327,6 +364,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('10d7e7cb75d58dda0e93a1d39d2b046921b521147c050e5c29d37c2d68d2b1de', 3, true, true, $dc_command$SELECT f.state,f.retest,s.snapshot FROM dc_search_feedback f JOIN dc_search_records s ON f.search_id=s.id
     WHERE f.search_id=(($1->>0)::text) AND f.item_id=(($1->>1)::text) AND f.revision=(($1->>2)::integer)$dc_command$),
 ('12dea60dccb0713ab623eadc115c80f093f2f47372a45a2b12b47e824707eadf', 4, false, false, $dc_command$INSERT INTO dc_square_reports(entry_id,user_id,reason,created_at) VALUES((($1->>0)::bigint),(($1->>1)::text),(($1->>2)::text),(($1->>3)::bigint)) ON CONFLICT DO NOTHING$dc_command$),
+('142a78d524e3f71b98b25ca951c37bad4b067dbad619fba123bcd8e407f37fb2', 2, true, true, $dc_command$SELECT t.id,t.kind,t.question,t.answer,t.metadata,t.created_at FROM dc_ai_turns t JOIN dc_ai_conversations c ON c.id=t.conversation_id
+        WHERE c.id=(($1->>0)::text) AND c.owner_key=(($1->>1)::text) ORDER BY t.created_at,t.id$dc_command$),
 ('14a05eb4e07dfb10665c09e702dfd648fd9ab21c84b9b49ca4e7e1ff19d91e34', 29, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text)),((($1->>10)::text)),((($1->>11)::text)),((($1->>12)::text)),((($1->>13)::text)),((($1->>14)::text)),((($1->>15)::text)),((($1->>16)::text)),((($1->>17)::text)),((($1->>18)::text)),((($1->>19)::text)),((($1->>20)::text)),((($1->>21)::text)),((($1->>22)::text)),((($1->>23)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
         SELECT 1 FROM social_chat_members old WHERE old.chat_id=(($1->>24)::text) AND old.user_id=incoming.user_id))
@@ -368,6 +407,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('2062da9df29f820f3e5f72ade910eb5e821d4772bd54d21ea623827fb7299919', 4, true, false, $dc_command$DELETE FROM dc_oauth_flows
     WHERE state_hash=(($1->>0)::text) AND provider=(($1->>1)::text) AND origin=(($1->>2)::text) AND expires_at>(($1->>3)::bigint)
     RETURNING verifier, nonce, next, android_challenge$dc_command$),
+('2223194928406f480f19e45cec0dbe42b8e9c145f36faa59c41731e8927d82ab', 2, true, true, $dc_command$SELECT created_at,kind,question,metadata,answer FROM dc_ai_turns
+    WHERE conversation_id=(($1->>0)::text) AND id=(($1->>1)::text)$dc_command$),
 ('2427b92a6fbe05afada658480c954d7e1bbd907fd858078db78a6f69c9a4a070', 3, true, true, $dc_command$SELECT id,name FROM social_profiles WHERE id!=(($1->>0)::text)
     AND ((CASE WHEN substr(auth_id,1,6)='oauth:' THEN 1 ELSE 0 END)=(($1->>1)::integer) AND substr(auth_id,1,6)<>'guest:') AND name_key LIKE (($1->>2)::text) ESCAPE '\' ORDER BY name_key LIMIT 20$dc_command$),
 ('261095951023ad1422259af6b4ee615be82159a52b964be65ba663d55c34251b', 22, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text)),((($1->>10)::text)),((($1->>11)::text)),((($1->>12)::text)),((($1->>13)::text)),((($1->>14)::text)),((($1->>15)::text)),((($1->>16)::text))), missing(user_id) AS (
@@ -386,6 +427,12 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
   (SELECT 1 FROM dc_square_entries parent WHERE parent.id=e.parent_id AND parent.status='approved')) AND e.topic NOT IN ((($1->>1)::text),(($1->>2)::text),(($1->>3)::text)) AND e.topic=(($1->>4)::text) AND e.id<(($1->>5)::bigint) ORDER BY e.id DESC LIMIT 21$dc_command$),
 ('288ba781a14968013e8886a05c7e9b3d92d611f61dc24104577ef4adec602a85', 15, true, true, $dc_command$SELECT COUNT(*) AS total FROM social_profiles WHERE ((CASE WHEN substr(auth_id,1,6)='oauth:' THEN 1 ELSE 0 END)=(($1->>0)::integer) AND substr(auth_id,1,6)<>'guest:')
     AND id IN ((($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::text),(($1->>5)::text),(($1->>6)::text),(($1->>7)::text),(($1->>8)::text),(($1->>9)::text),(($1->>10)::text),(($1->>11)::text),(($1->>12)::text),(($1->>13)::text),(($1->>14)::text))$dc_command$),
+('28e1385d6a8a353c1f63689dab3b9cad513e51d95e29221ae6b568a54a581a6e', 9, false, false, $dc_command$INSERT INTO dc_ai_turns(conversation_id,id,kind,question,answer,metadata,created_at)
+      SELECT c.id,(($1->>0)::text),(($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::text),(($1->>5)::bigint) FROM dc_ai_conversations c WHERE c.id=(($1->>6)::text) AND c.owner_key=(($1->>7)::text)
+      AND (SELECT COUNT(*) FROM dc_ai_turns t WHERE t.conversation_id=c.id)<(($1->>8)::bigint)
+      ON CONFLICT(conversation_id,id) DO NOTHING$dc_command$),
+('2cb10b2503318f9d03a39b8882909d0c179c30f43f63b9b119833c7aa5042709', 2, true, true, $dc_command$SELECT id,title,updated_at AS "updatedAt" FROM dc_ai_conversations
+        WHERE owner_key=(($1->>0)::text) ORDER BY updated_at DESC,id LIMIT 101 OFFSET (($1->>1)::bigint)$dc_command$),
 ('2f933c9171abec6f923c456e30df7f41d8e8bbc87c9ea0eac63744ee339f97d4', 16, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text)),((($1->>10)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
         SELECT 1 FROM social_chat_members old WHERE old.chat_id=(($1->>11)::text) AND old.user_id=incoming.user_id))
@@ -529,6 +576,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('65558194e4bc6f14ef3b720abea3699a34b5768ff98f803cd8595d78d2356f61', 7, false, false, $dc_command$INSERT INTO dc_ai_events (created_at,model,result,latency_ms,input_tokens,output_tokens,upper_usd_micros) VALUES((($1->>0)::bigint),(($1->>1)::text),(($1->>2)::text),(($1->>3)::integer),(($1->>4)::integer),(($1->>5)::integer),(($1->>6)::bigint))$dc_command$),
 ('656de5e0c0c32f957e57bb801cee936b9ce70910d9b77ad1ce55318dd9821bf9', 5, true, false, $dc_command$INSERT INTO dc_password_accounts (username,account_id,salt,password_hash,created_at)
         VALUES ((($1->>0)::text),(($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::bigint)) ON CONFLICT(username) DO NOTHING RETURNING account_id$dc_command$),
+('660e27f6b8814fd0fb5b65baeb4a18a2f4567e2d972b907d5c440d77cc8643c3', 5, false, false, $dc_command$INSERT INTO dc_ai_conversations(id,owner_key,title,created_at,updated_at) VALUES((($1->>0)::text),(($1->>1)::text),(($1->>2)::text),(($1->>3)::bigint),(($1->>4)::bigint))
+      ON CONFLICT(id) DO NOTHING$dc_command$),
 ('66bd7b58605dbe9428179947d0bb1a7aafd75de31410236ddc163f3df45509b4', 3, true, true, $dc_command$SELECT e.id,e.parent_id AS "parentId",e.topic,e.body AS text,e.created_at AS "createdAt",e.status,p.name AS "authorName",
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='save') AS saved,
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='like') AS liked,
@@ -613,6 +662,7 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
     SELECT (($1->>8)::text),user_id,(($1->>9)::bigint) FROM missing WHERE (SELECT COUNT(*) FROM missing) +
       (SELECT COUNT(*) FROM social_chat_members WHERE chat_id=(($1->>10)::text))<=(($1->>11)::bigint)
     ON CONFLICT(chat_id,user_id) DO NOTHING$dc_command$),
+('7acf9c60ecd2e9a38b695f8994b737b1989cb0cec3b6352043d64cfc0ff9b03d', 2, true, true, $dc_command$SELECT id,title,updated_at AS "updatedAt" FROM dc_ai_conversations WHERE id=(($1->>0)::text) AND owner_key=(($1->>1)::text)$dc_command$),
 ('7b8320f800a88932217fae99a537d4300d2a5369ca4062adeb8a29557bf73be1', 25, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text)),((($1->>10)::text)),((($1->>11)::text)),((($1->>12)::text)),((($1->>13)::text)),((($1->>14)::text)),((($1->>15)::text)),((($1->>16)::text)),((($1->>17)::text)),((($1->>18)::text)),((($1->>19)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
         SELECT 1 FROM social_chat_members old WHERE old.chat_id=(($1->>20)::text) AND old.user_id=incoming.user_id))
@@ -663,6 +713,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
   (SELECT COUNT(*) FROM dc_square_entries c WHERE c.parent_id=e.id AND c.status='approved') AS comments
   FROM dc_square_entries e JOIN social_profiles p ON p.id=e.author_id WHERE e.parent_id=(($1->>1)::bigint) AND e.status='approved' AND (e.parent_id IS NULL OR EXISTS
   (SELECT 1 FROM dc_square_entries parent WHERE parent.id=e.parent_id AND parent.status='approved')) ORDER BY e.id DESC LIMIT 21$dc_command$),
+('86c5f7f0daf839a2086ddc31653df2480f509e19b451e6501cc9fab86f4e5a5d', 3, true, true, $dc_command$SELECT t.id,t.kind,t.question,t.answer,t.metadata,t.created_at FROM dc_ai_turns t
+  JOIN dc_ai_conversations c ON t.conversation_id=c.id WHERE c.id=(($1->>0)::text) AND c.owner_key=(($1->>1)::text) AND t.id=(($1->>2)::text)$dc_command$),
 ('8720d3cca60e0ce3dcfd21fb0b2cf550513a8d7a2afdb6404026e2a06955871e', 3, true, true, $dc_command$SELECT e.id,e.parent_id AS "parentId",e.topic,e.body AS text,e.created_at AS "createdAt",e.status,p.name AS "authorName",
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='save') AS saved,
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='like') AS liked,
@@ -688,6 +740,7 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
       VALUES ((($1->>0)::text),(($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::bigint)) ON CONFLICT (auth_id) DO UPDATE SET name=excluded.name,name_key=excluded.name_key$dc_command$),
 ('8df259c35fdf7ba762f18cd131f9215fad4d0d55092994af6fdb891e2ee32aa9', 1, false, false, $dc_command$DELETE FROM dc_food_search_burst WHERE bucket < (($1->>0)::bigint)$dc_command$),
 ('90ca954a9febd2d81d7a73ecfef56f93ba114d5421d827e9583a919c7538f18d', 0, true, true, $dc_command$SELECT 1 AS ok$dc_command$),
+('91232d51e4cf6d61b70b726bbc9b71416a453bccdccc3cf4179693d024baf2df', 1, true, true, $dc_command$SELECT owner_key FROM dc_ai_conversations WHERE id=(($1->>0)::text)$dc_command$),
 ('91db52ce11ecdf09eee4b8066828f98de7423ac63ac10eef696b15f644cb1116', 2, true, false, $dc_command$DELETE FROM social_posts WHERE id=(($1->>0)::bigint) AND author_id=(($1->>1)::text) RETURNING id$dc_command$),
 ('9203e3ebbb75ec967b8a5469ca60f08a6e68ad861d45c97814de0419ef55507c', 15, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
@@ -762,6 +815,9 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
     JOIN social_chats c ON c.id=m.chat_id WHERE m.user_id=(($1->>0)::text) AND m.chat_id=(($1->>1)::text)$dc_command$),
 ('a73d4cf8f4b329b35baf082da4d6363c19c6bda566820b2aaefcaa198e72653a', 3, true, true, $dc_command$SELECT COUNT(*) AS "likeCount",
     EXISTS(SELECT 1 FROM social_likes WHERE post_id=(($1->>0)::bigint) AND user_id=(($1->>1)::text)) AS liked FROM social_likes WHERE post_id=(($1->>2)::bigint)$dc_command$),
+('aafc26d808cc2d8fce3a6ce46073ee4c5946f56780df663ada7e62ad37eeb06b', 3, true, true, $dc_command$SELECT conversation_id,id,created_at,kind,substr(question,1,140) AS preview
+    FROM dc_ai_turns WHERE created_at>=(($1->>0)::bigint) AND created_at<(($1->>1)::bigint) ORDER BY created_at DESC,conversation_id DESC,id DESC
+    LIMIT 20 OFFSET (($1->>2)::bigint)$dc_command$),
 ('abe2b3069d1340bc401ac2311f49ac267e4b70acce6f120037ca78d951289558', 1, true, true, $dc_command$SELECT * FROM dc_search_feedback WHERE search_id=(($1->>0)::text) ORDER BY updated_at DESC$dc_command$),
 ('acc84e5c6be9621195ee4de65a0f5f6716cbba30a8f05553a7b2e7928a64ca2e', 4, true, true, $dc_command$SELECT e.id,e.parent_id AS "parentId",e.topic,e.body AS text,e.created_at AS "createdAt",e.status,p.name AS "authorName",
   EXISTS(SELECT 1 FROM dc_square_marks m WHERE m.entry_id=e.id AND m.user_id=(($1->>0)::text) AND m.kind='save') AS saved,
@@ -817,6 +873,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
   (SELECT COUNT(*) FROM dc_square_marks m WHERE m.entry_id=e.id AND m.kind='like') AS likes,
   (SELECT COUNT(*) FROM dc_square_entries c WHERE c.parent_id=e.id AND c.status='approved') AS comments
   FROM dc_square_entries e JOIN social_profiles p ON p.id=e.author_id WHERE e.author_id=(($1->>0)::text) AND (e.parent_id IS NULL OR EXISTS (SELECT 1 FROM dc_square_entries parent WHERE parent.id=e.parent_id AND parent.status='approved')) AND e.topic NOT IN ((($1->>1)::text),(($1->>2)::text),(($1->>3)::text)) ORDER BY e.id DESC LIMIT 21$dc_command$),
+('bf051e0c081c976b53e197362ec76e3502d21056410187c9f8ce08828f8fc8fc', 7, false, false, $dc_command$UPDATE dc_ai_conversations SET updated_at=(($1->>0)::bigint) WHERE id=(($1->>1)::text) AND owner_key=(($1->>2)::text) AND updated_at<(($1->>3)::bigint)
+      AND EXISTS(SELECT 1 FROM dc_ai_turns WHERE conversation_id=(($1->>4)::text) AND id=(($1->>5)::text) AND created_at=(($1->>6)::bigint))$dc_command$),
 ('c1b956e2425814d2c7e7918f2aabc72f8000a655fc78d43c7ab5497b09cac28b', 3, false, false, $dc_command$DELETE FROM dc_square_marks WHERE entry_id=(($1->>0)::bigint) AND user_id=(($1->>1)::text) AND kind=(($1->>2)::text)$dc_command$),
 ('c6e0b477a28162d34fa4d4f89c7db9bd1aef77deb07ebee2a7a69d44d13a8346', 3, false, false, $dc_command$INSERT INTO social_chat_members (chat_id,user_id,joined_at)
       SELECT id,(($1->>0)::text),(($1->>1)::bigint) FROM social_chats WHERE id=(($1->>2)::text) ON CONFLICT(chat_id,user_id) DO NOTHING$dc_command$),
@@ -860,6 +918,9 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
     ON CONFLICT(id) DO NOTHING$dc_command$),
 ('dfd07d8f188a63b8bda8dfe04e934a0137fde4128b998b80595f9a0d16bb2530', 1, false, false, $dc_command$DELETE FROM dc_sessions WHERE expires_at<=(($1->>0)::bigint)$dc_command$),
 ('e0cbd56c2cf20f41e1c67bab04b3897aae6625ceccd6633e1922303f6872ba22', 1, false, false, $dc_command$DELETE FROM dc_sessions WHERE token_hash=(($1->>0)::text)$dc_command$),
+('e138e844ee20899019bb4b0b7f218916bb0b8c444e7b0fb2193dd04402883f96', 2, true, true, $dc_command$SELECT CAST((created_at + 28800000) / 86400000 AS BIGINT) AS daynum,
+    COUNT(*) AS total, SUM(CASE WHEN kind='food' THEN 1 ELSE 0 END) AS food
+    FROM dc_ai_turns WHERE created_at>=(($1->>0)::bigint) AND created_at<(($1->>1)::bigint) GROUP BY 1 ORDER BY 1 DESC$dc_command$),
 ('e14152a33af564db59b11ddbc266aef82bdfade065b063a695c6ac542f3e1c49', 8, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
         SELECT 1 FROM social_chat_members old WHERE old.chat_id=(($1->>3)::text) AND old.user_id=incoming.user_id))
