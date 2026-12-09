@@ -308,6 +308,28 @@ $dc_ddl$;
   END IF;
 END
 $dc_migration$;
+DO $dc_migration$
+DECLARE applied text;
+BEGIN
+  SELECT sha256 INTO applied FROM dachuan_private.dc_pg_migrations WHERE name='003_team_access.sql';
+  IF applied IS NULL THEN
+    EXECUTE $dc_ddl$CREATE TABLE dachuan_private.dc_team_members (
+  account_id TEXT PRIMARY KEY NOT NULL,
+  reference TEXT UNIQUE NOT NULL,
+  display_name TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending','approved','revoked')),
+  requested_at BIGINT NOT NULL,
+  revision INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX dc_team_status_requested ON dachuan_private.dc_team_members(status,requested_at,reference);
+REVOKE ALL ON dachuan_private.dc_team_members FROM PUBLIC;
+$dc_ddl$;
+    INSERT INTO dachuan_private.dc_pg_migrations(name,sha256) VALUES('003_team_access.sql','ba9151202cae78c6b349127b474d741fc37cfbfd9196ca5b7dfeab276e35b5ee');
+  ELSIF applied <> 'ba9151202cae78c6b349127b474d741fc37cfbfd9196ca5b7dfeab276e35b5ee' THEN
+    RAISE EXCEPTION 'Existing application migration checksum mismatch';
+  END IF;
+END
+$dc_migration$;
 -- No SQL string crosses the HTTP boundary. The manifest stores SQL authored at build time.
 CREATE TABLE IF NOT EXISTS dachuan_private.dc_rpc_operations (
   id text PRIMARY KEY,
@@ -327,6 +349,7 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
     RETURNING account_id, next$dc_command$),
 ('0589d01e9ad2e096c1d17855046fb20325a5f95df01ce0141ddd0b7d4e4ab297', 3, false, false, $dc_command$INSERT INTO dc_campus_preferences(user_id,tags,personalized) VALUES((($1->>0)::text),(($1->>1)::text),(($1->>2)::boolean))
     ON CONFLICT(user_id) DO UPDATE SET tags=excluded.tags,personalized=excluded.personalized$dc_command$),
+('0607cb92ad54008970bbe1c8268c95b3ac30a94a4d6438291c5ee22b0c06d200', 1, true, true, $dc_command$SELECT reference,status FROM dc_team_members WHERE account_id=(($1->>0)::text)$dc_command$),
 ('070fab655e0267acbebf8f0b776821546466bb7e58cffaaeb2a2882b3688cbdc', 1, true, true, $dc_command$SELECT session_hash,parent_id,snapshot FROM dc_search_records WHERE id=(($1->>0)::text)$dc_command$),
 ('07b128e02d985b7b10599da160fc9c0a151ebc1371cb79b0cdc2e992fbfed9ed', 30, false, false, $dc_command$WITH incoming(user_id) AS (VALUES ((($1->>0)::text)),((($1->>1)::text)),((($1->>2)::text)),((($1->>3)::text)),((($1->>4)::text)),((($1->>5)::text)),((($1->>6)::text)),((($1->>7)::text)),((($1->>8)::text)),((($1->>9)::text)),((($1->>10)::text)),((($1->>11)::text)),((($1->>12)::text)),((($1->>13)::text)),((($1->>14)::text)),((($1->>15)::text)),((($1->>16)::text)),((($1->>17)::text)),((($1->>18)::text)),((($1->>19)::text)),((($1->>20)::text)),((($1->>21)::text)),((($1->>22)::text)),((($1->>23)::text)),((($1->>24)::text))), missing(user_id) AS (
       SELECT user_id FROM incoming WHERE NOT EXISTS (
@@ -815,6 +838,9 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
     JOIN social_chats c ON c.id=m.chat_id WHERE m.user_id=(($1->>0)::text) AND m.chat_id=(($1->>1)::text)$dc_command$),
 ('a73d4cf8f4b329b35baf082da4d6363c19c6bda566820b2aaefcaa198e72653a', 3, true, true, $dc_command$SELECT COUNT(*) AS "likeCount",
     EXISTS(SELECT 1 FROM social_likes WHERE post_id=(($1->>0)::bigint) AND user_id=(($1->>1)::text)) AS liked FROM social_likes WHERE post_id=(($1->>2)::bigint)$dc_command$),
+('a95678a074d1bdde6902660fd670e7924e2475cb63b79aebe16d9b4f17528554', 4, true, true, $dc_command$SELECT m.reference,m.display_name,m.account_id,m.revision,a.username
+    FROM dc_team_members m LEFT JOIN dc_password_accounts a ON a.account_id=m.account_id
+    WHERE m.status=(($1->>0)::text) AND m.account_id<>(($1->>1)::text) ORDER BY m.requested_at DESC,m.reference LIMIT (($1->>2)::bigint) OFFSET (($1->>3)::bigint)$dc_command$),
 ('aafc26d808cc2d8fce3a6ce46073ee4c5946f56780df663ada7e62ad37eeb06b', 3, true, true, $dc_command$SELECT conversation_id,id,created_at,kind,substr(question,1,140) AS preview
     FROM dc_ai_turns WHERE created_at>=(($1->>0)::bigint) AND created_at<(($1->>1)::bigint) ORDER BY created_at DESC,conversation_id DESC,id DESC
     LIMIT 20 OFFSET (($1->>2)::bigint)$dc_command$),
@@ -878,6 +904,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('c1b956e2425814d2c7e7918f2aabc72f8000a655fc78d43c7ab5497b09cac28b', 3, false, false, $dc_command$DELETE FROM dc_square_marks WHERE entry_id=(($1->>0)::bigint) AND user_id=(($1->>1)::text) AND kind=(($1->>2)::text)$dc_command$),
 ('c6e0b477a28162d34fa4d4f89c7db9bd1aef77deb07ebee2a7a69d44d13a8346', 3, false, false, $dc_command$INSERT INTO social_chat_members (chat_id,user_id,joined_at)
       SELECT id,(($1->>0)::text),(($1->>1)::bigint) FROM social_chats WHERE id=(($1->>2)::text) ON CONFLICT(chat_id,user_id) DO NOTHING$dc_command$),
+('c722648065cfac97051940e95638d20e47f6b18ba5cc8c4192820031c6a85462', 5, true, false, $dc_command$UPDATE dc_team_members SET status=(($1->>0)::text),revision=revision+1
+    WHERE reference=(($1->>1)::text) AND account_id<>(($1->>2)::text) AND revision=(($1->>3)::integer) AND status<>(($1->>4)::text) RETURNING status$dc_command$),
 ('c8cde85066b7016f488cad6b8155e5736512907fdf4189894cc084e27520a400', 2, false, false, $dc_command$UPDATE dc_campus_saved SET saved=FALSE WHERE user_id=(($1->>0)::text) AND dish_id=(($1->>1)::text)$dc_command$),
 ('c91ee7f6ab96521f2e703c1e02fe7e847055ac049aee0cdb55490c4876819380', 27, true, true, $dc_command$SELECT COUNT(*) AS total FROM social_profiles WHERE ((CASE WHEN substr(auth_id,1,6)='oauth:' THEN 1 ELSE 0 END)=(($1->>0)::integer) AND substr(auth_id,1,6)<>'guest:')
     AND id IN ((($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::text),(($1->>5)::text),(($1->>6)::text),(($1->>7)::text),(($1->>8)::text),(($1->>9)::text),(($1->>10)::text),(($1->>11)::text),(($1->>12)::text),(($1->>13)::text),(($1->>14)::text),(($1->>15)::text),(($1->>16)::text),(($1->>17)::text),(($1->>18)::text),(($1->>19)::text),(($1->>20)::text),(($1->>21)::text),(($1->>22)::text),(($1->>23)::text),(($1->>24)::text),(($1->>25)::text),(($1->>26)::text))$dc_command$),
@@ -888,6 +916,7 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('d01c1178645139836df9ca96c6ad20cf14d6c3b06790aa4b5aaca0eee297cae9', 18, true, true, $dc_command$SELECT COUNT(*) AS total FROM social_profiles WHERE ((CASE WHEN substr(auth_id,1,6)='oauth:' THEN 1 ELSE 0 END)=(($1->>0)::integer) AND substr(auth_id,1,6)<>'guest:')
     AND id IN ((($1->>1)::text),(($1->>2)::text),(($1->>3)::text),(($1->>4)::text),(($1->>5)::text),(($1->>6)::text),(($1->>7)::text),(($1->>8)::text),(($1->>9)::text),(($1->>10)::text),(($1->>11)::text),(($1->>12)::text),(($1->>13)::text),(($1->>14)::text),(($1->>15)::text),(($1->>16)::text),(($1->>17)::text))$dc_command$),
 ('d08275ae0ded00b634a52b491473dc1b650ad3b4e31d527f928d932851252e20', 2, true, true, $dc_command$SELECT account_id FROM dc_sessions WHERE token_hash=(($1->>0)::text) AND expires_at>(($1->>1)::bigint)$dc_command$),
+('d1196770dcf86d7d61fc895437918da1225d2da46d5d7ce88b4d7b674aaf6887', 1, true, true, $dc_command$SELECT status FROM dc_team_members WHERE account_id=(($1->>0)::text)$dc_command$),
 ('d231682ff944d5b5d2a64300fe2a2f2a70be212404c7ea44a90d60c34fb0aa0e', 2, true, true, $dc_command$SELECT c.id,c.text,c.author_id AS "authorId",p.name AS "authorName",c.created_at AS "createdAt"
       FROM social_comments c JOIN social_profiles p ON p.id=c.author_id
       WHERE c.post_id=(($1->>0)::bigint) AND c.id>(($1->>1)::bigint) ORDER BY c.id LIMIT 51$dc_command$),
@@ -972,6 +1001,8 @@ INSERT INTO dachuan_private.dc_rpc_operations(id,arg_count,returns_rows,is_read,
 ('eb2d7904dad68a43e6f3bc55e89ecefd6a112bc3ed45b695c9135b97aeafae71', 3, true, false, $dc_command$UPDATE dc_campus_feedback SET status=(($1->>0)::text),closed_at=(($1->>1)::bigint)
     WHERE id=(($1->>2)::bigint) AND status='pending' RETURNING id$dc_command$),
 ('f05cd19d5745df8e19b4893261ee507beec6c8b293913dcb0f12f742ce75b3a3', 3, false, false, $dc_command$INSERT INTO dc_square_marks(entry_id,user_id,kind) VALUES((($1->>0)::bigint),(($1->>1)::text),(($1->>2)::text)) ON CONFLICT DO NOTHING$dc_command$),
+('f06869feac5df6a0f189cd30debf51c69fbb43a8593ff5fe3aa18d1b873e5f70', 4, false, false, $dc_command$INSERT INTO dc_team_members(account_id,reference,display_name,status,requested_at)
+    VALUES((($1->>0)::text),(($1->>1)::text),(($1->>2)::text),'pending',(($1->>3)::bigint)) ON CONFLICT(account_id) DO NOTHING$dc_command$),
 ('f1ac552e1385e631b1f7e4d0a89286b72d51427f5f65a8599d5ad01ef86f3162', 2, true, true, $dc_command$SELECT 1 FROM dc_search_records WHERE id=(($1->>0)::text) AND session_hash=(($1->>1)::text)$dc_command$),
 ('f3e0bf8a56edcf626c0840e20ff51910d479ab09c99aa2517acd133c426095d5', 1, true, true, $dc_command$SELECT m.id,m.text,m.author_id AS "authorId",p.name AS "authorName",m.created_at AS "createdAt"
       FROM social_messages m JOIN social_profiles p ON p.id=m.author_id WHERE m.chat_id=(($1->>0)::text)
