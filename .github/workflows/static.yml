@@ -13,17 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Extract and check site files
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check public search implementation
         run: |
-          archive=site.zip
-          if echo '7259171da83deb5c8a7762e3f241c553ea9f427cf435bcdf33915297f350f80d  site.zip' | sha256sum --check --status; then
-            archive="$RUNNER_TEMP/menu-site.zip"
-            curl --fail --location --retry 3 --output "$archive" 'https://github.com/BruceAutumn-Gloria/dachuan-xiaoshi/releases/download/v2026.12.02-menu-art/site.zip'
-            echo "94396732190b9ee14a78d9f4fa2248f60c5fbeb13cb5bd5f27b17f2f149c9518  $archive" | sha256sum --check
-          fi
-          unzip -q "$archive" -d public
-          test -s public/index.html
-          test -s public/v2/data/catalog.json
+          service="$RUNNER_TEMP/food-search"
+          unzip -q food-search-backend.zip -d "$service"
+          cmp deepseek-search.mjs "$service/deepseek-search.mjs"
+          cmp public-food-api.mjs "$service/public-food-api.mjs"
+          cmp food-chat.html "$service/food-chat.html"
+          (cd "$service" && node --test)
+      - name: Prepare public DeepSeek chat
+        run: |
+          test -s food-chat.html
+          mkdir public
+          cp food-chat.html public/index.html
+          touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
