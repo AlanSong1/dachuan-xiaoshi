@@ -19,7 +19,7 @@ async function api(path, body, key, signal) {
   let response;
   try {
     response = await fetch(endpoint + path, {
-      method:'POST',redirect:'error',headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'},
+      method:'POST',redirect:'manual',headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'},
       body:JSON.stringify(body),signal
     });
   } catch {
@@ -218,8 +218,15 @@ export async function answerFoodSearch({prompt,history=[],env={},catalog=[],plac
   const local=result.items.map(recordCard).filter(Boolean);
   // Trim web I/O separately to leave time for the model to compare the records.
   let web=[],webSearchStatus='ok';
-  try { web=await findWeb(plan.webQuery,question,key,AbortSignal.any([timeout,AbortSignal.timeout(9500)])); }
-  catch { webSearchStatus='unavailable'; }
+  const webController=new AbortController();
+  const abortWeb=()=>webController.abort();
+  const timer=setTimeout(abortWeb,9500);
+  timeout.addEventListener('abort',abortWeb,{once:true});
+  try {
+    if (timeout.aborted) abortWeb();
+    web=await findWeb(plan.webQuery,question,key,webController.signal);
+  } catch { webSearchStatus='unavailable'; }
+  finally { clearTimeout(timer); timeout.removeEventListener('abort',abortWeb); }
   const evidence={};
   for (const [i,c] of local.entries()) evidence['L'+(i+1)]={title:c.title,detail:c.detail};
   for (const [i,c] of web.entries()) evidence['W'+(i+1)]={title:c.title,raw:c.raw,date:c.date};
