@@ -101,7 +101,10 @@ async function findWeb(query, question, key, signal) {
 }
 
 function searchTerms(value) {
-  return short(value,400)
+  let text=short(value,1200);
+  const selection=selectionRequest(text);
+  if (selection) text=text.replace(selection.clause,' 推荐'+selection.count+selection.unit+' ');
+  return text
     .replace(/(?:给我|提供|列出|显示|附上)?(?:菜品?名称|菜名|菜品名)(?:和|及|与)?/g,' ')
     .replace(/(?:具体)?单(?:项|道|品|份)(?:菜品?)?(?:价格|售价|价钱|价)/g,' 单品 ')
     .replace(/(?:一道|一款|一个)(?:具体)?(?:菜品|菜)?/g,' ')
@@ -123,6 +126,11 @@ function constraintsFor(question, previous, plan, data) {
   for (const [key,v] of Object.entries(raw)) {
     if (['terms','sort','priceInferred'].includes(key) || v===null || v===false || (Array.isArray(v)&&!v.length)) continue;
     patch[key]=v;
+  }
+  const selection=selectionRequest(question);
+  if (selection && ['家','道'].includes(selection.unit)) {
+    patch.venueOnly=selection.unit==='家';
+    patch.dishOnly=selection.unit==='道';
   }
   // Display instructions (e.g. “给我菜名和单品价”) do not belong in food names.
   const filler=/^(?:一家|一道|一款|一份|一间|菜|具体|菜名|单品价|菜品价|价|信息|地点|价格|答案|一个|哪儿|哪里|以内|左右|预算内|菜品|请给出)$/;
@@ -175,17 +183,42 @@ function webEvidence(card, pick, c, city) {
 }
 
 const noMatch={
-  price:'缺少与预算口径一致的价格记录。',taste:'现有资料没有明确记录所需的口味或做法。',
+  price:'当前资料没有能确认满足这项预算的结果。',taste:'现有资料没有明确记录所需的口味或做法。',
   scope:'现有资料无法确认符合指定地点和校内外范围的门店。',dish:'缺少能对应到这家门店的具体菜品记录。',
   live:'现有资料无法确认当日供应或当前营业状态。',allergy:'现有资料无法核实配料和交叉接触情况，请向门店确认。'
 };
 
-function explicitLimit(question) {
-  const match=question.match(/(?:推荐|想找|找|只要|只看|只选|给我|挑|选|列出|想吃|想去|来看|来)\s*(?:出|个)?\s*([一二两三四五六七八九十]|\d{1,2})(?:道(?:菜)?|家(?:门店|店|餐馆|餐厅)?|款)(?!人|庭|路)/) ||
-    question.match(/([一二两三四五六七八九十]|\d{1,2})(?:道菜?|家(?:店)?|款)(?:就好|即可|就行|就够)/);
+function selectionRequest(question) {
+  const match=question.match(/(?:推荐|想找|找|只要|只看|只选|给我|挑|选|列出|想吃|想去|来看|来)\s*(?:出|个)?\s*([一二两三四五六七八九十]|\d{1,2})(道|家|款)(?:菜品?|门店|餐馆|餐厅)?(?!人|庭|路)/) ||
+    question.match(/([一二两三四五六七八九十]|\d{1,2})(道|家|款)(?:菜品?|店)?(?:就好|即可|就行|就够)/);
   if (!match) return null;
-  const num=Number(match[1]) || (match[1]==='两' ? 2 : '零一二三四五六七八九十'.indexOf(match[1]));
-  return num>0 ? Math.min(5,num) : null;
+  const count=Number(match[1]) || (match[1]==='两' ? 2 : '零一二三四五六七八九十'.indexOf(match[1]));
+  return count>0 ? {clause:match[0],count:Math.min(5,count),unit:match[2]} : null;
+}
+
+function branchBudgetAnswer(question, records, constraints) {
+  if (!/人均/.test(question) || !/吗|么|能否|是否|能不能|能控制|会不会|超不超|够不够/.test(question) ||
+      /推荐|找一家|单品|单份|套餐|过敏|营业|今天|今晚|实时|最新|距离|步行/.test(question)) return null;
+  const {maxPrice,minPrice,strictMin,strictMax}=constraints;
+  if (maxPrice===null && minPrice===null) return null;
+  const q=identity(question);
+  const matches=list(records).filter(v=>{
+    if (!Number.isFinite(v.avg_price_cny) || !publicUrl(v.source_url)) return false;
+    if (q.includes(identity(v.name))) return true;
+    const branch=v.name.match(/[（(]([^()（）]+)[)）]/)?.[1].replace(/店$/,'');
+    const area=String(v.area||'').replace(/^成都/,'');
+    const namedBranch=[branch,area].some(a=>a && a.length>=2 && q.includes(identity(a)));
+    return namedBranch && list(v.aliases).some(a=>identity(a).length>=2 && q.includes(identity(a)));
+  });
+  if (matches.length!==1) return null;
+  const v=matches[0], n=v.avg_price_cny;
+  const tooHigh=maxPrice!==null && (n>maxPrice || strictMax && n===maxPrice);
+  const tooLow=minPrice!==null && (n<minPrice || strictMin && n===minPrice);
+  const bound=[minPrice!==null?(strictMin?'高于':'至少')+minPrice+' 元':null,
+    maxPrice!==null?(strictMax?'低于':'最多')+maxPrice+' 元':null].filter(Boolean).join('、');
+  const detail='该分店资料记录的人均消费约为 '+n+' 元'+(v.checked_on?'，资料核对日期 '+v.checked_on:'')+'。';
+  const comparison=tooHigh||tooLow?'这项人均记录超出你给的范围（'+bound+'）。':'这项人均记录符合你给的范围（'+bound+'）。';
+  return {answer:v.name+'：'+detail+comparison+' [1]',sources:[{title:v.name,label:v.name,url:publicUrl(v.source_url),detail}]};
 }
 
 function lackOfEvidence(c, modelReason) {
@@ -215,6 +248,10 @@ export async function answerFoodSearch({prompt,history=[],env={},catalog=[],plac
   const elsewhere=city && city!=='成都' && (question.includes(city) || plan.followup===true && previous.some(m=>m.role==='user' && m.content.includes(city)));
   const data=elsewhere ? {catalog:[],places:[]} : {catalog:list(catalog),places:[...verifiedPlaces(verified),...mappedPlaces(places)]};
   const result=searchCatalog(searchTerms(plan.terms),data,{limit:30,patch:constraintsFor(question,previous,plan,data)});
+  if (!elsewhere) {
+    const comparison=branchBudgetAnswer(question,verified,result.constraints);
+    if (comparison) return {...base,...comparison};
+  }
   const local=result.items.map(recordCard).filter(Boolean);
   // Trim web I/O separately to leave time for the model to compare the records.
   let web=[],webSearchStatus='ok';
@@ -233,7 +270,7 @@ export async function answerFoodSearch({prompt,history=[],env={},catalog=[],plac
   const selected=await modelJSON(selectInstruction,{question,previous,terms:plan.terms,constraints:result.labels,evidence},key,timeout,750);
   if (!Array.isArray(selected.picks)) throw failure(502,'DeepSeek 未能完成来源核对，请重试。');
   const lines=[],sources=[],dedupe=new Set();
-  const userLimit=explicitLimit(question) ?? (Number.isInteger(plan.limit)?Math.min(5,Math.max(1,plan.limit)):3);
+  const userLimit=selectionRequest(question)?.count ?? (Number.isInteger(plan.limit)?Math.min(5,Math.max(1,plan.limit)):3);
   for (const pick of selected.picks.slice(0,10)) {
     const match=/^([LW])([1-9]\d?)$/.exec(pick?.id);
     if (!match) continue;
