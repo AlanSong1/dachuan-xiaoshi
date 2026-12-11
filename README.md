@@ -1,5 +1,7 @@
 # 大川小食
 
+**[DeepSeek 直接推荐实验 · 本机试用与 CloudBase 测试部署](experiment/direct/README.md)**
+
 大川小食提供四川大学校园菜单、高德美食地图、DeepSeek 选餐和校园交流。
 
 | 入口 | 用途 |

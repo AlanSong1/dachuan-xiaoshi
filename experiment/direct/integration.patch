@@ -1,0 +1,98 @@
+--- a/deepseek-search.mjs
++++ b/deepseek-search.mjs
+@@ -32,7 +32,7 @@
+   try { return await response.json(); } catch { throw failure(502, 'DeepSeek 返回了无法读取的结果，请重试。'); }
+ }
+ 
+-async function modelJSON(instruction, input, key, signal, maxTokens, thinking=false) {
++export async function modelJSON(instruction, input, key, signal, maxTokens, thinking=false) {
+   const result = await api('/chat/completions', {
+     model:'deepseek-flash',thinking:{type:thinking?'enabled':'disabled'},response_format:{type:'json_object'},
+     ...(thinking?{reasoning_effort:'low'}:{temperature:0}),
+--- a/public-food-api.mjs
++++ b/public-food-api.mjs
+@@ -47,7 +47,7 @@
+   });
+ }
+ 
+-export async function handleFoodSearch(request, env, data, readInput) {
++export async function handleFoodSearch(request, env, data, readInput, recommend = answerFoodSearch) {
+   const origin = request.headers.get('Origin');
+   const allowed = !origin || origin === new URL(request.url).origin || origin === pagesOrigin;
+   const headers = new Headers({'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'});
+@@ -91,7 +91,7 @@
+     }
+   } catch { return reply(503, '搜索服务暂时不可用，请稍后重试。'); }
+   try {
+-    const result = await answerFoodSearch({...data, siteOrigin:new URL(request.url).origin, prompt, history, env, campus, filters, previousConstraints, webSearch, thinking, favorites, preferredTags});
++    const result = await recommend({...data, siteOrigin:new URL(request.url).origin, prompt, history, env, campus, filters, previousConstraints, webSearch, thinking, favorites, preferredTags});
+     return Response.json(await completedChatReceipt(historyContext,result), {headers});
+   } catch (e) {
+     const safe = [400, 402, 422, 429, 502, 503, 504].includes(e?.status);
+--- a/build.mjs
++++ b/build.mjs
+@@ -68,6 +68,13 @@
+ const encoded=gzipSync(page,{level:9}).toString('base64');
+ const verifiedFood = JSON.parse(await readFile('v2/data/verified-food.json','utf8'));
+ const publicFoodData = 'const verifiedFood='+JSON.stringify(verifiedFood)+';\n';
++const directPage = (await readFile('food-chat.html', 'utf8'))
++  .replace("const endpoint = '/api/food-search';", "const endpoint = '/api/food-search/direct';")
++  .replace('DeepSeek 美食搜索</title>', 'DeepSeek 直接推荐</title>')
++  .replace('四川大学 · 校园美食搜索', '四川大学 · DeepSeek 直接推荐')
++  .replace('望江校内，15 元以内吃什么？', '有没有清淡一点的？')
++  .replace('<div class="top-right">', '<div class="top-right"><a href="/#ai">原版聊天</a>');
++paths['/direct'] = addAsset(Buffer.from(directPage), 'html', 'text/html; charset=utf-8', true);
+ const payload = `const campusCatalog=${JSON.stringify(campusCatalog)};\nconst assetAliases=${JSON.stringify(paths)};\nconst page = '${encoded}';\nconst assets = ${JSON.stringify(assets)};\nconst menu = ${JSON.stringify(menu)};\nconst nearby = ${JSON.stringify(nearby)};\n`;
+ async function inlineModule(filename, exports) {
+   const source = (await readFile(filename,'utf8'))
+@@ -83,7 +90,8 @@
+ const engine = 'const campusEngine=(()=>{' + (await readFile('v2/engine.mjs','utf8')).replace(/^export /gm,'') + '\nreturn {recommend};})();\n';
+ const searchData = 'const campusSearchData={catalog:campusCatalog,places:'+JSON.stringify(places)+',raffles:'+JSON.stringify(raffles)+'};\n';
+ const search = await inlineModule('v2/search-core.mjs', ['searchCatalog']);
+-const foodSearch = await inlineModule('deepseek-search.mjs', ['answerFoodSearch']);
++const foodSearch = await inlineModule('deepseek-search.mjs', ['answerFoodSearch', 'modelJSON']);
++const direct = await inlineModule('direct-recommendation.mjs', ['answerDirect']);
+ const chatHistory = await inlineModule('chat-history.mjs',['chatHistoryContext','persistChatTurn','handleChatHistory','completedChatReceipt','replayChatReceipt']);
+ const foodApi = await inlineModule('public-food-api.mjs', ['handleFoodSearch','menuEvidence']);
+ const audit = await inlineModule('search-audit.mjs', ['handleSearchAudit','auditOverview','auditDetail','auditAction']);
+@@ -103,7 +111,7 @@
+ const recommend = await inlineModule('recommend-api.mjs', ['handleRecommendations','recommendCatalog']);
+ const auth = await inlineModule('oauth.mjs', ['appUser','handleAuth']);
+ const worker = (await readFile('worker.mjs','utf8')).replace(/^import .*;\n/gm,'');
+-const content = publicFoodData + payload + engine + searchData + search + foodSearch + chatHistory + foodApi + audit + square + account + proChat + provider + social + globalOAuth + cnOAuth + team + passwords + directoryLogin + androidOAuth + auth + conversationAdmin + admin + foodModel + foodIntentModule + cuisine + placeIntent + recommend + worker;
++const content = publicFoodData + payload + engine + searchData + search + foodSearch + direct + chatHistory + foodApi + audit + square + account + proChat + provider + social + globalOAuth + cnOAuth + team + passwords + directoryLogin + androidOAuth + auth + conversationAdmin + admin + foodModel + foodIntentModule + cuisine + placeIntent + recommend + worker;
+ await mkdir('dist/server',{recursive:true});
+ await writeFile('dist/server/index.js',content);
+ const compiled=await import('./dist/server/index.js');
+--- a/worker.mjs
++++ b/worker.mjs
+@@ -1,3 +1,4 @@
++import { answerDirect } from './direct-recommendation.mjs';
+ import { handleFoodSearch, menuEvidence } from './public-food-api.mjs';
+ import { chatHistoryContext, completedChatReceipt, replayChatReceipt, handleChatHistory } from './chat-history.mjs';
+ import { handleSearchAudit } from './search-audit.mjs';
+@@ -489,6 +490,13 @@
+     const url=new URL(request.url);
+     try {
+       if ((url.pathname==='/' || url.pathname==='/index.html') && ['GET','HEAD'].includes(request.method)) return serveAsset(request,assetAliases['/v2/index.html'],false);
++      if (url.pathname === '/direct' || url.pathname === '/direct/') {
++        if (!['GET','HEAD'].includes(request.method)) return fail('请求方式无效',405);
++        return serveAsset(request,assetAliases['/direct'],false);
++      }
++      if (url.pathname === '/api/food-search/direct') {
++        return handleFoodSearch(request, env, {...campusSearchData, verified:verifiedFood}, readInput, answerDirect);
++      }
+       if (url.pathname==='/api/food-search') return handleFoodSearch(request,env,{catalog:campusCatalog,places:campusSearchData.places,verified:verifiedFood},readInput);
+       if (url.pathname==='/evidence/menu') return menuEvidence(request,campusCatalog);
+       if (url.pathname==='/cloud' || url.pathname==='/cloud/') {
+--- a/v2/deepseek-window.js
++++ b/v2/deepseek-window.js
+@@ -286,7 +286,7 @@
+   const handoff=['flash','pro'].includes(fragment.get('mode'));
+   const submittedHandoff=handoff?authorizedHandoff(fragment.get('once')):'';
+   if(handoff||fragment.has('prompt'))history.replaceState(history.state,'',location.pathname+location.search+'#ai');
+-  container.innerHTML=`<section class="mx-page mx-ai-page"><header class="mx-heading"><h1>小食 AI</h1><p>聊聊校园生活，也可以问学习、创作和日常问题。</p></header><div class="mx-chat-layout">${historyPanel}<div class="mx-chat-shell"><div class="mx-chat-top"><strong>DeepSeek 云端</strong><button class="mx-history-trigger" type="button" data-history-open aria-expanded="false" aria-haspopup="dialog">对话历史</button><button class="mx-reset" type="button" data-reset>新对话</button></div><div class="mx-threads" role="log" tabindex="0" aria-label="对话记录" aria-live="polite"></div>
++  container.innerHTML=`<section class="mx-page mx-ai-page"><header class="mx-heading"><h1>小食 AI</h1><p>聊聊校园生活，也可以问学习、创作和日常问题。 <a href="/direct">试用 DeepSeek 直接推荐</a></p></header><div class="mx-chat-layout">${historyPanel}<div class="mx-chat-shell"><div class="mx-chat-top"><strong>DeepSeek 云端</strong><button class="mx-history-trigger" type="button" data-history-open aria-expanded="false" aria-haspopup="dialog">对话历史</button><button class="mx-reset" type="button" data-reset>新对话</button></div><div class="mx-threads" role="log" tabindex="0" aria-label="对话记录" aria-live="polite"></div>
+     <form class="mx-composer"><div class="mx-tools" role="group" aria-label="提问选项">
+     <button type="button" data-setting="thinking" aria-label="深度思考"><strong>深度思考</strong><span class="mx-mode-state" aria-hidden="true"></span></button>
+     <button type="button" data-setting="search" aria-label="联网搜索"><strong>联网搜索</strong><span class="mx-mode-state" aria-hidden="true"></span></button></div>
