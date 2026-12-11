@@ -25,6 +25,10 @@ python experiment/direct/run.py
 
 浏览器把提问发给同源的 `POST /api/food-search/direct`。服务端验证请求并沿用原限流，直接调用一次 DeepSeek。模型选择记录 ID，可附店内菜品索引。服务端从原表取出名称、价格、地址和来源链接，保留模型顺序，拒绝无法对应到资料的选择。推荐理由由模型撰写。该入口没有关键词匹配、候选截断、程序排序或联网检索。原版接口仍是 `POST /api/food-search`。
 
+## CloudBase 部署包
+
+本分支已附上 [dachuan-direct-cloudbase.zip](../../dachuan-direct-cloudbase.zip)，可从 GitHub 文件页下载并上传到独立测试环境。SHA-256 为 `5a888c9a542ba2407d8b7dc4de2a344e788e8a30986a4502b80871051576f749`。
+
 ## 验证与打包
 
 ```sh
