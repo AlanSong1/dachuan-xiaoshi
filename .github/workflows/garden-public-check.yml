@@ -11,7 +11,7 @@ permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
       - name: Check the public garden and its cross-origin API
         shell: bash
@@ -35,5 +35,84 @@ jobs:
             if(name==='health') assert.equal(data.ok,true);
             if(name==='plaza') assert.ok(Array.isArray(data.gardens));
             if(name==='read') assert.ok(data.error&&!data.sealed);
+          }
+          NODE
+      - name: Pair two isolated Chrome sessions using a temporary private garden
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p garden-check
+          cd garden-check
+          npm install --no-save --no-audit --no-fund --ignore-scripts playwright-core@1.52.0
+          export CHROME_BIN="$(command -v google-chrome)"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright-core';
+          const url='https://alansong1.github.io/dachuan-xiaoshi/';
+          const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+          const desktop=await browser.newPage({viewport:{width:1360,height:820},reducedMotion:'reduce'});
+          const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+          const events=[];
+          for(const p of [desktop,mobile]){
+            p.setDefaultTimeout(18000);
+            p.on('response',r=>{
+              if(r.url().includes('.chatgpt.site/v1/')){
+                events.push([new URL(r.url()).pathname,r.status()]);
+                console.log(new URL(r.url()).pathname,r.status());
+              }
+            });
+          }
+          const click=async(p,s)=>{for(const id of s.split(' '))await p.locator('#'+id).click()};
+          let created=false;
+          try {
+            await desktop.goto(url);
+            assert.equal(await desktop.locator('.memory').count(),3);
+            await click(desktop,'plant');
+            await desktop.fill('#map','https://surl.amap.com/2znLKEXA5Gy');
+            await desktop.fill('#writing','Temporary sync check');
+            await desktop.locator('#entryForm button[type=submit]').click();
+            await click(desktop,'suggest');
+            await desktop.locator('.memory').nth(3).waitFor();
+            assert.equal(events.length,0);
+            console.log('No upload before opt-in');
+            await click(desktop,'share cloud enable');
+            await desktop.waitForSelector('#codeField');
+            created=true;
+            const code=await desktop.locator('#codeField').inputValue();
+            assert.ok(code.length===32);
+            await mobile.goto(url);
+            assert.equal(await mobile.locator('.memory').count(),3);
+            await click(mobile,'share joinCloud');
+            await mobile.fill('#joinCode',code);
+            await click(mobile,'join adopt');
+            await mobile.locator('.memory').nth(3).waitFor();
+            await click(mobile,'notes');
+            await mobile.getByText('Temporary sync check',{exact:true}).waitFor();
+            console.log('Private garden restored on independent mobile session');
+            await mobile.locator('#list .journal').first().click();
+            await click(mobile,'edit');
+            await mobile.fill('#writing','Temporary sync check edited');
+            await mobile.locator('#entryForm button[type=submit]').click();
+            await mobile.getByText('Temporary sync check edited',{exact:true}).last().waitFor();
+            await desktop.reload();
+            await desktop.waitForFunction(()=>document.querySelectorAll('.memory').length===4);
+            await click(desktop,'share cloud pull');
+            await desktop.getByText('已同步最新记录',{exact:true}).waitFor();
+            await desktop.locator('#modal .close').click();
+            await click(desktop,'notes');
+            await desktop.getByText('Temporary sync check edited',{exact:true}).waitFor();
+            console.log('Second device edits reached desktop');
+          } finally {
+            try {
+              if(created){
+                await desktop.reload();
+                await click(desktop,'share cloud pull');
+                await desktop.getByText('已同步最新记录',{exact:true}).waitFor();
+                await click(desktop,'erase eraseYes');
+                await desktop.locator('#modal').waitFor({state:'hidden'});
+                assert.ok(events.some(([path,status])=>path==='/v1/delete'&&status===200));
+                console.log('Temporary private cloud test data removed');
+              }
+            } finally { await browser.close(); }
           }
           NODE
