@@ -1,0 +1,39 @@
+name: Garden public endpoint check
+
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/garden-public-check.yml'
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the public garden and its cross-origin API
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const home='https://alansong1.github.io';
+          const service='https://shiguang-garden-sync.autumnallorikeet4.chatgpt.site/v1/';
+          const html=await fetch(home+'/dachuan-xiaoshi/');
+          assert.equal(html.status,200);
+          assert.ok((await html.text()).includes(service));
+          console.log('GitHub Pages has the sync client');
+          for (const name of ['health','plaza','read']) {
+            const opts={headers:{Origin:home},redirect:'error',signal:AbortSignal.timeout(15000)};
+            if (name==='read') Object.assign(opts,{method:'POST',body:'{}'});
+            const r=await fetch(service+name,opts);
+            console.log(name,r.status,r.headers.get('content-type'),r.headers.get('access-control-allow-origin'));
+            assert.equal(r.status,name==='read'?403:200);
+            assert.equal(r.headers.get('access-control-allow-origin'),home);
+            const data=await r.json();
+            if(name==='health') assert.equal(data.ok,true);
+            if(name==='plaza') assert.ok(Array.isArray(data.gardens));
+            if(name==='read') assert.ok(data.error&&!data.sealed);
+          }
+          NODE
