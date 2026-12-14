@@ -338,9 +338,162 @@ details .newTitle{margin:6px 0}
  #visitor:not([hidden])~#pages{left:auto;right:2%;top:46px}
 }
 
+#toast{top:calc(var(--nav) + 11px)}
+@media(max-width:790px){body:has(#visitor:not([hidden])) #toast,body:has(#gardenBar:not([hidden])) #toast{top:calc(var(--nav) + 54px);padding:9px 15px}}
+#illustrations{width:0;height:0;position:fixed;pointer-events:none}
+#gardenBar{position:absolute;top:20px;left:3.6%;display:flex;align-items:center;gap:8px;z-index:176}
+#gardenBar button,.plotChooser{background:#fffdf3f7;border:1px solid #fffdf6;box-shadow:0 3px 11px #5146202e;min-height:43px;border-radius:30px;padding:8px 17px;font-weight:600;color:#354e34;font-size:15px}
+#gardenBar button:hover,.plotChooser:hover{background:#fff}
+#gardenBar #newPlot{font-size:14px;padding:8px 14px;color:#4b613a}
+#plotLabel,.plotChooser span{overflow:hidden;text-overflow:ellipsis;max-width:min(23vw,252px)}
+#gardenBar #openPlots svg:first-child{color:#688246}
+#gardenBar #openPlots svg:last-child{width:16px}
+#pages{top:74px;padding:3px 10px}
+#visitor:not([hidden])+#pages{top:14px}
+#guide{left:15%;top:34%}
+#emptyPlot{position:absolute;z-index:99;top:33%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;cursor:pointer;gap:10px;max-width:85%}
+#emptyPlot b{background:var(--paper);color:var(--green);border-radius:22px;box-shadow:0 3px 8px #72593224;font-size:16px;padding:10px 22px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#emptyPlot span{display:grid;place-items:center;width:71px;height:71px;border-radius:50%;border:2px dashed #fffde3;background:#fffff454;animation:glow 1.65s ease-in-out infinite alternate}
+#emptyPlot svg{color:#3a6832;width:35px;height:35px}
+#actions #footAction{min-height:55px;font-size:17px;padding:0 23px;color:#6c4c2c;background:#fff9e9;box-shadow:0 4px 0 #b9a575,0 7px 16px #44382426;gap:9px;border:1px solid #fffaf0}
+#actions #footAction:hover{background:#fffdf6;transform:translateY(-2px)}
+#footAction svg{width:24px;height:24px}
+#actions{gap:14px}
+.botanical{display:block;aspect-ratio:240/248;position:relative;transform-origin:50% 90%}
+.vine{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 2px 1px #58461623)}
+.memory .botanical{animation:windLeaf 5s ease-in-out infinite alternate;pointer-events:none}
+.memory:nth-child(2n) .botanical{animation-delay:-2.3s}
+.memory:hover .botanical,.memory:focus-visible .botanical{animation:none;transform:scale(1.06)}
+.memory .tag{display:inline-flex;align-items:center;gap:6px;top:97%;max-width:clamp(140px,17vw,260px);padding:6px 10px;border-radius:11px}
+.tagText{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fruitCount{display:inline-flex;gap:1px;align-items:center;padding-left:6px;border-left:1px solid #b7ac84a6;font-size:14px;color:#548044}
+.fruitCount svg{height:16px;width:16px}
+.harvest{height:27px;width:27px}
+.memory.grow .botanical{animation:reachUp 1.22s cubic-bezier(.24,.8,.18,1.2) both}
+.memory.grow .tag{animation:fade .34s .36s both}
+.newest{animation:bearFruit 1.1s .27s cubic-bezier(.25,.92,.2,1.12) both}
+@keyframes windLeaf{from{transform:rotate(-1.3deg)}to{transform:rotate(1.6deg)}}
+@keyframes bearFruit{0%{transform:scale(.02) rotate(-48deg)}48%{transform:scale(1.65) rotate(12deg)}70%{transform:scale(.92) rotate(-8deg)}86%{transform:scale(1.16) rotate(5deg)}100%{transform:scale(1)}}
+@keyframes reachUp{0%{transform:scale(.68,.52) rotate(-5deg)}36%{transform:scale(1.06,1.12) rotate(2deg)}60%{transform:scale(.98,.96) rotate(-2deg)}80%{transform:scale(1,1.03) rotate(1deg)}100%{transform:scale(1)}}
+.gain,.ringWave,.pollen{position:absolute;pointer-events:none;font-style:normal}
+.gain{animation:fruitAward 1.8s .12s both;font-weight:bold;display:inline-flex;align-items:center;gap:3px;background:#fffdf0;padding:4px 11px;border-radius:22px;box-shadow:0 3px 12px #6e4f2c33;color:#356038;font-size:19px}
+@keyframes fruitAward{0%{opacity:0;transform:translate(-50%,0) scale(.2)}33%,60%{opacity:1;transform:translate(-50%,-116%) scale(1.02)}100%{opacity:0;transform:translate(-50%,-195%)}}
+.pollen{animation:burst 1.3s both;font-size:19px;color:var(--tone);text-shadow:0 1px 5px #8f813a40;opacity:0}
+.ringWave{border-radius:50%;aspect-ratio:3;animation:ringWave 1.35s both;border:4px solid #fffbc9;box-shadow:0 0 12px #fff8a1}
+@keyframes ringWave{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}}
+.plotList{margin:12px 0;max-height:45dvh;overflow-y:auto}
+.plotRow,.plotPick,.stepMatch{display:flex;align-items:center;gap:15px}
+.plotRow,.stepMatch{padding:9px 10px;border-radius:16px;justify-content:space-between;width:100%;margin-bottom:4px}
+.plotRow:hover,.stepMatch:hover,.plotRow.isHere{background:#f0f2e5}
+.plotPick,.stepMatch{white-space:normal;text-align:left;color:#465b3c}
+.plotPick{flex:1;min-width:0;justify-content:flex-start;padding:0}
+.plotPick b,.stepMatch b,.stepShop{overflow-wrap:anywhere;display:block}
+.plotPick small,.stepMatch small{color:var(--soft);font-size:14px}
+.plotSprigs{display:flex;width:60px;height:48px;flex:none;justify-content:center;align-items:center}
+.plotSprigs .harvest{width:32px;height:32px;margin:0 -6px}
+.plotSprigs .harvest:nth-child(2){transform:translateY(-8px)}
+.renamePlot{height:38px;width:38px;border-radius:50%;background:var(--paper);color:#617045}
+.renamePlot svg{width:17px}
+.stepMatch .botanical{width:68px;flex-shrink:0}
+.stepMatch span:nth-child(2){flex:1}
+.stepMatch{border-bottom:1px solid var(--line);border-radius:9px}
+.littleField{height:138px;display:flex;justify-content:center;gap:4px;align-items:flex-end;background:linear-gradient(transparent 77%,#edf0d2 78%,#f0f1dc);border-radius:20px;overflow:hidden}
+.littleField svg{height:auto;width:27%;margin:0 -6px 8px}
+.littleField svg:nth-child(2){width:34%;max-width:120px}
+.suggestNames{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}
+.suggestNames button{color:#49633b;background:#eef1e4;border-radius:20px;font-size:14px;padding:5px 12px}
+.suggestNames button:hover{background:#e1e9cf}
+.plotChooser{max-width:100%;min-height:32px;box-shadow:none;padding:5px 12px;margin-top:9px;font-size:14px;border:1px solid var(--line)}
+.plotChooser span{max-width:200px}
+.plotChooser svg{width:15px;color:#70905a}
+.entryTree,.forecast{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:5px}
+.entryTree .botanical{width:35%;max-width:144px}
+.stageIntro{text-align:left;color:#416139;font-size:15px}
+.stageIntro span,.forecast small{color:var(--soft);font-size:14px}
+.growthTrack{height:7px;border-radius:7px;background:#ecebdc;overflow:hidden;margin:7px 0 4px}
+.growthTrack i{display:block;height:100%;background:linear-gradient(90deg,#c3d373,#719d4e);border-radius:inherit}
+.entry h2{font-size:21px}
+.entry .seeBtns{margin:17px 0;gap:9px}
+.seeBtns .primary,.seeBtns .light,.seeBtns a.pill{min-height:42px;font-size:15px;padding:8px 15px}
+.firstVisit,.timeline{text-align:left;padding-top:15px;border-top:1px solid var(--line)}
+.firstVisit .meta{display:flex;align-items:center;gap:6px}
+.firstVisit .memo{margin:3px 0 16px;border:none;padding:0;font-size:16px}
+.lineStep{display:flex;gap:8px;padding:13px 0;align-items:flex-start}
+.lineStep div{min-width:0;flex:1}
+.lineStep p{white-space:pre-wrap}
+.lineStep .link{padding:0 2px;color:#856651}
+.forecast{gap:20px;text-align:center;border-radius:20px;background:#f5f5e9;padding:10px;margin-bottom:17px}
+.forecast>div{max-width:36%}
+.forecast .botanical{width:min(29vw,121px);margin:auto}
+.forecast>svg{width:27px;height:27px;color:#809461;transform:rotate(64deg)}
+#visitNote{min-height:84px}
+.journal .botanical{width:105px;align-self:center}
+.footToggle{display:flex;gap:9px;align-items:center;font-size:14px}
+.footToggle input{width:19px;height:19px;accent-color:var(--green)}
+#footExplain{font-size:14px}
+@media(max-width:1000px){.hint{display:none}.right{margin-left:auto}}
+@media(max-width:790px){
+ #gardenBar{top:10px;left:14px;gap:6px}
+ #gardenBar button,#gardenBar #newPlot{min-height:37px;padding:7px 12px;font-size:14px;gap:5px}
+ #gardenBar button svg{width:17px;height:17px}
+ #plotLabel{max-width:38vw}
+ #actions{gap:10px}
+ #actions #footAction{padding:0 15px;font-size:15px;min-height:50px;gap:6px}
+ #actions #footAction svg{width:20px;height:20px}
+ #pages,#visitor:not([hidden])+#pages{top:57px;left:auto;right:3%;font-size:13px}
+ #pages{padding:1px 5px}
+ #pages button{padding:3px}
+ .journal .botanical{width:80px}
+}
+@media(max-aspect-ratio:9/10){
+ #guide{top:20.5%;left:14%}
+ .memory .tag{font-size:13px;max-width:39vw;padding:4px 7px;gap:4px}
+ .fruitCount{padding-left:4px;font-size:13px}
+ .fruitCount svg{height:14px;width:14px}
+}
+@media(max-width:570px){
+ .controls:not(.busy):has(#footAction) .right{display:none}
+ .controls #actions #plant,.controls #actions #footAction{font-size:16px;padding:0 17px;gap:6px;letter-spacing:0}
+ .controls #actions #plant svg{width:22px}
+ .controls:not(.busy):has(#footAction) .right{display:flex;position:absolute;bottom:67px;right:0}
+ #guide{width:51px}
+ .stageIntro span,.forecast small{font-size:13px}
+ .entry .seeBtns button,.seeBtns a.pill{font-size:14px;padding:7px 11px}
+ .entry h2{font-size:19px}
+ .seeBtns svg{width:17px;height:17px}
+}
+@media(max-width:365px){
+ #gardenBar{left:8px}
+ #gardenBar button,#gardenBar #newPlot{font-size:13px;padding:7px 9px}
+ .controls #actions #plant,.controls #actions #footAction{padding:0 12px;font-size:15px}
+ .stageIntro{font-size:14px}
+ .entry .smallrow{gap:4px}
+ .entry .smallrow .link{padding:3px}
+}
+@media(max-height:710px) and (orientation:portrait){#guide{top:22%;width:42px}.catTalk{display:none}}
+@media(max-height:540px) and (orientation:landscape){
+ #guide{width:43px;top:36%}.catTalk{display:none}
+ #gardenBar button,#gardenBar #newPlot{font-size:13px;min-height:31px;padding:5px 10px}
+ #gardenBar{top:7px}
+ #actions #footAction{min-height:40px}
+ #pages{top:43px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.newest,.memory .botanical,.gain,.pollen,.ringWave{animation:none!important}}
+#emptyPlot{width:max-content}
+.memory .vine{filter:drop-shadow(0px 2px 1px #58461633)}
+#openPlots span[data-icon]{display:flex}
+#visitor:not([hidden])~.controls #backHome{padding-inline:18px;font-size:16px}
+@media(max-width:390px){.suggestNames button{font-size:13px;padding:5px 8px}.suggestNames{gap:5px}}
+@media(max-width:360px){#visitor:not([hidden])~.controls #backHome{font-size:14px;padding:0 11px}}
+#repeatNudge{white-space:normal;margin-top:8px;display:flex;border-radius:12px;padding:9px 12px;width:100%;font-size:14px;color:var(--green);background:#edf1e3;letter-spacing:.02em}
+.choice .botanical{width:91%;max-width:57px}
+#stepWarning{font-size:14px;color:#8d5426}
+@media(max-width:340px){.choice{font-size:11px}.choices{gap:2px}}
+@media(max-width:790px){.controls #actions:has(#footAction){gap:8px}}
 </style>
 </head>
 <body>
+<svg id="illustrations" aria-hidden="true"></svg>
 <header>
   <div class="brand"><i class="mark"><b></b></i>食光小园</div>
   <nav aria-label="浏览方式">
@@ -390,6 +543,8 @@ details .newTitle{margin:6px 0}
       <div id="trail"></div>
       <div id="effects"></div>
     </div>
+    <div id="gardenBar"><button id="openPlots" data-icon="garden"><span id="plotLabel"></span><span data-icon="down"></span></button><button id="newPlot" data-icon="plus">新增花园</button></div>
+    <button id="emptyPlot" hidden><b id="firstTitle"></b><span data-icon="sprout"></span></button>
     <div id="visitor" hidden></div>
     <div id="pages" hidden></div>
     <div class="controls">
@@ -403,13 +558,16 @@ details .newTitle{margin:6px 0}
 <dialog id="modal"></dialog>
 <div id="toast" role="status" hidden></div>
 <script defer src="./vendor/qr.js"></script>
-<script>(() => {
+<script>
+(() => {
 'use strict';
 const $ = id => document.getElementById(id);
 const world=$('world'), paper=$('paper'), modal=$('modal'), scene=$('scene');
 const avatar=$('avatar'), person=$('person'), beds=$('beds'), actions=$('actions');
-const storageKey='dachuan-taste-garden-v1';
+const storageKey='dachuan-taste-garden-v2',legacy='dachuan-taste-garden-v1';
 const icons={
+  plus:'M5 12H19M12 5V19',down:'M6 9L12 15L18 9',
+  foot:'M5 12Q1 4 6 2Q11 1 10 9L9 12Z M5 15L9 15L9 17Q7 20 5 17Z M14 13Q13 6 18 6Q23 7 19 16L15 16Z M15 19L19 19L18 22Q15 23 15 21Z',
   heart:'M20.8 4.9a5.4 5.4 0 0 0-7.7 0L12 6l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 21.3l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z',
   water:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2ZM8.5 15q0 2.5 2.5 3',
   pencil:'M4 16 16 4l4 4L8 20l-5 1ZM14 6l4 4',
@@ -493,7 +651,7 @@ function validate(garden) {
 }
 
 function loadLocal(){
-  const data=JSON.parse(localStorage.getItem(storageKey)||'{}');
+  const data=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem(legacy)||'{}');
   if(!data||typeof data!=='object'||(data.garden&&!validate(data.garden)))throw Error('存档格式不正确。');
   return data;
 }
@@ -509,7 +667,7 @@ function persist(garden,connection){
 }
 async function save(next){
   if(!ready||saving||syncing)throw Error('正在更新存档，请稍等再保存。');
-  if(!validate(next))throw Error('请检查花园记录与高德链接。');
+  if(!validate(next)||!allPlots(next).every(validate))throw Error('请检查花园记录与高德链接。');
   if(cloud&&bytes.encode(JSON.stringify(next)).length>800000)throw Error('超过云端存储上限，请先备份或精简手账。');
   saving=true;
   try{
@@ -551,24 +709,26 @@ async function keys(code){
 async function seal(garden,key){
   const iv=crypto.getRandomValues(new Uint8Array(12)),raw=bytes.encode(JSON.stringify(privateSave(garden)));
   if(raw.length>800000)throw Error('花园太大，暂时无法同步。');
-  return 'v1.'+b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw));
+  return 'v2.'+b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,raw));
 }
 async function openSealed(s,key){
   try{
     const [v,iv,value]=s.split('.');
-    if(v!=='v1')throw Error();
+    if(v!=='v1'&&v!=='v2')throw Error();
     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},key,unb64(value));
     return privateSave(JSON.parse(new TextDecoder().decode(raw)));
   }catch{throw Error('无法解开这个存档，请检查同步码。');}
 }
 function connection(code,v){
   if(!Number.isSafeInteger(v.rev)||v.rev<1||v.slug&&!/^[0-9a-f]{32}$/.test(v.slug))throw Error('存档响应错误，请重试。');
-  return {code,rev:v.rev,slug:v.slug||'',published:v.published||0,changed:v.changed,dirty:false};
+  const plots=(v.plots||[]).filter(p=>p&&isGid(p.gid)&&/^[0-9a-f]{32}$/.test(p.slug)).map(({gid,slug,published})=>({gid,slug,published}));
+  return {code,plots,rev:v.rev,slug:v.slug||'',published:v.published||0,changed:v.changed,dirty:false};
 }
 async function pull(code,rev){
   const {token,key}=await keys(code);
   const v=await api('read',{token,rev});
-  return {remote:connection(code,v),garden:v.sealed?await openSealed(v.sealed,key):null};
+  const data=v.sealed?await openSealed(v.sealed,key):null;
+  return {remote:connection(code,v),garden:data&&code===cloud?.code?focusPlot(data,gid()):data};
 }
 async function push(){
   if(!cloud?.dirty)return;
@@ -639,8 +799,8 @@ function unpack(value){
   const fields=['id','title','info','place','note','date','url','x','y','page','kind'];
   return {name:value.name,plants:value.plants.map(p=>Object.fromEntries(fields.map(k=>[k,p[k]])))};
 }
-async function makeLink(){
-  const raw=bytes.encode(JSON.stringify(unpack(mine)));
+async function makeLink(name){
+  const raw=bytes.encode(JSON.stringify({...unpack(mine),name}));
   let data=raw, tag='j';
   if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
     data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -692,9 +852,117 @@ for(let i=0;i<26;i++){
 [[.19,.34,'#fff9df'],[.618,.53,'#f2ab42'],[.825,.43,'#fff9df']].forEach(([x,y,c],i)=>{
   const d=dot($('lights'),'butterfly',x,y);d.style.setProperty('--wing',c);d.style.animationDelay=-3*i+'s';
 });
+// Composed in layers so adding a visit can animate just the newest fruit.
+const variety=['草莓','辣椒','海棠花','向日葵','薰衣草','柠檬'];
+const stages=['小植株','小树苗','大树'];
+const phase=n=>n>=7?2:n>=3?1:0;
+const bloomName=(kind,n)=>n+(kind===1?' 根':kind===4?' 束':kind>=2&&kind<=3?' 朵':' 颗')+variety[kind];
+const stepDate=stamp=>new Date(stamp).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+function svgDefs(){
+  const colors=[
+    ['sunlit','#cbd879','#768e35','#3e632a'],['shade','#93ab54','#507a36','#304f2b'],
+    ['lime','#d5dc70','#94ac3d','#5b8126'],['sage','#b7cd8a','#71955e','#3e644d'],
+    ['bark','#c08b4d','#83582e','#62472e'],['red','#ffb555','#ed4225','#96231a'],
+    ['yellow','#fff694','#ffc83c','#dd8021'],['blush','#fff0e2','#f7b3ae','#d76475'],
+    ['violet','#ddc8ff','#9470b6','#604283'],['berry','#ffb870','#f34436','#b12122']
+  ];
+  return '<defs>'+colors.map(([id,c1,c2,c3])=>'<radialGradient id="'+id+'" cx=".32" cy=".24" r=".8"><stop stop-color="'+c1+'"/><stop offset=".56" stop-color="'+c2+'"/><stop offset="1" stop-color="'+c3+'"/></radialGradient>').join('')+
+    '<path id="tip" d="M0 1Q-18 -1 -22 -18Q-14 -18 -9 -14Q-11 -23 0 -30Q9 -21 8 -13Q16 -19 23 -17Q17 -1 0 1" fill="url(#shade)"/>'+
+    '<g id="leaf"><path d="M0 0C13 -30 41 -27 65 -9C43 -11 36 20 0 0" stroke="#486229" stroke-width=".85" stroke-opacity=".6"/><path d="M2 0Q20 -9 55 -10M19 -5L26 -14M31 -8L38 -16M25 -6L36 -1" stroke="#f1eeae" stroke-width="1.45" opacity=".63" fill="none"/></g>'+
+    '<g id="tinyFlower">'+Array.from({length:5},(_,i)=>'<ellipse cy="-5" rx="3.6" ry="5" fill="#fff9db" transform="rotate('+i*72+')"/>').join('')+'<circle r="3.7" fill="#eaaa27"/></g>'+
+    '<g id="f0"><path d="M0 -16C32 -25 24 11 5 26Q0 31 -6 26C-24 12 -29 -23 0 -16" fill="url(#berry)" stroke="#ac3925" stroke-width="1.4"/><use href="#tip" transform="translate(0 -16) rotate(174) scale(.67 .36)"/>'+
+    [[-15,-5],[-8,0],[1,-4],[10,-3],[-12,6],[-2,7],[8,7],[-6,15],[4,17]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="1.4" ry="2.5" fill="#fff092"/>').join('')+'</g>'+
+    '<g id="f1"><path d="M11 -19Q9 -28 16 -33" fill="none" stroke="#405826" stroke-width="4.5" stroke-linecap="round"/><path d="M1 -15C3 -27 24 -25 21 -10Q17 17 -22 27Q-29 28 -24 23Q0 8 1 -15" fill="url(#red)" stroke="#9d3522" stroke-width="1.5"/><path d="M6 -11Q6 2 -9 15" fill="none" stroke="#ffe6aa" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M0 -16Q7 -33 22 -16L17 -18L16 -13L10 -18L4 -13L5 -17Z" fill="#567324"/></g>'+
+    [2,3].map(k=>'<g id="f'+k+'">'+Array.from({length:k===2?6:14},(_,i)=>'<ellipse cy="-14" rx="'+(k===2?11:5.7)+'" ry="13" transform="rotate('+i*(k===2?60:360/14)+')" fill="url(#'+(k===2?'blush':'yellow')+')" stroke="'+(k===2?'#df8380':'#d99b27')+'" stroke-width=".8"/>').join('')+'<circle r="'+(k===2?7:14)+'" fill="url(#'+(k===2?'yellow':'bark')+')"/>'+Array.from({length:8},(_,i)=>'<circle cy="'+(k===2?8:9)+'" r="1.6" fill="#ffe798" transform="rotate('+45*i+')"/>').join('')+'</g>').join('')+
+    '<g id="f4">'+[-26,1,28].map(a=>'<g transform="translate(0 23) rotate('+a+')"><path d="M0 0V-37" stroke="#455f36" stroke-width="3"/>'+Array.from({length:6},(_,i)=>'<ellipse cx="'+(i%2?3:-3)+'" cy="'+(-22-i*5.4)+'" rx="6" ry="8" fill="url(#violet)"/>').join('')+'</g>').join('')+'</g>'+
+    '<g id="f5"><path d="M-17 17C-35 -5 -13 -24 8 -21Q12 -29 15 -20Q35 -9 17 13Q8 24 -8 20Q-17 29 -17 17Z" fill="url(#yellow)" stroke="#bf832d" stroke-width="1.5"/><path d="M-14 -3Q-11 -12 -4 -13" stroke="#fff9ce" fill="none" stroke-linecap="round" stroke-width="4"/><use href="#leaf" fill="url(#shade)" transform="translate(10 -21) scale(.39)"/></g></defs>';
+}
+const bedMarks=Array.from({length:50},(_,i)=>'<ellipse cx="'+(120+Math.sin(i*21)*Math.sqrt(i/50)*73).toFixed(1)+'" cy="'+(223+Math.cos(i*21)*Math.sqrt(i/50)*12).toFixed(1)+'" rx="'+(1.4+i%5)+'" ry="'+(1+i%2)+'" fill="'+['#684732','#af7945','#d09d63','#967145'][i%4]+'"/>').join('');
+function fruitPoints(n){
+  if(n===1)return [[120,148,1.04]];
+  if(n===2)return [[95,149,.9],[151,125,.95]];
+  if(n>18){
+    const rows=[[50,4,121],[89,6,180],[126,6,179],[156,4,127]],grid=[];
+    for(const [cy,cols,width] of rows)for(let i=0;i<cols;i++)grid.push([120+(i/(cols-1)-.5)*width,cy,.5]);
+    const pts=[];
+    for(let j=0;j<Math.min(60,n);j++){
+      const [x,y]=grid[j%20],m=1+Math.floor((n-1-j%20)/20),b=Math.floor(j/20);
+      pts.push([x+(m===1?0:b===0?-8:b===1?8:0),y+(b===2?11:m>2?-4:0),m===1?.52:m===2?.39:.33]);
+    }
+    return pts;
+  }
+  const points=n<7?[[83,130],[153,117],[121,74],[132,159],[64,80],[182,70]]:[[73,132],[148,101],[104,57],[124,161],[56,80],[171,46],[194,126],[101,100],[33,119],[151,72],[81,166],[205,80],[68,44],[160,148],[132,27],[114,128],[33,65],[179,91]];
+  return points.slice(0,n).map(([x,y])=>[x,y,n<=4?.83:n<=7?.72:n<=11?.618:.49]);
+}
+function plantSVG(k,n,animated=false,standalone=false){
+  const stage=phase(n);
+  const y=[138,108,89][stage],w=[55,77,95][stage],h=[48,62,71][stage];
+  const leaf=(x,y,angle,s,ink='sunlit',fat=1)=>'<use href="#leaf" fill="url(#'+ink+')" transform="translate('+x+' '+y+') rotate('+angle+') scale('+s+' '+s*fat+')"/>';
+  let s='<svg class="vine" viewBox="0 0 240 248" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+(standalone?svgDefs():'')+
+    '<g transform="translate(120 223) scale('+[.73,.88,1][stage]+' 1) translate(-120 -223)"><ellipse cx="120" cy="226" rx="83" ry="13" fill="#604c2a" opacity=".15"/><ellipse cx="120" cy="223" rx="73" ry="12" fill="#91683a"/>'+bedMarks+'</g>';
+  const tree=stage>0;
+  const leaves=k===4?['shade','sage','sage','sunlit']:['shade','sunlit','lime','shade'];
+  const stem=tree?'#76502e':'#4c752f';
+  const sw=[7,12,22][stage];
+  if(tree)s+='<path d="M112 189Q115 219 88 222Q112 227 120 221L148 224Q128 214 129 188Z" fill="'+stem+'"/>';
+  s+='<path d="M120 218Q126 182 117 145T122 78" stroke="'+stem+'" stroke-width="'+sw+'" fill="none"/><path d="M118 218Q123 190 113 146" stroke="'+(tree?'#c89759':'#c3d866')+'" stroke-width="'+sw*.25+'" fill="none"/>';
+  if(tree)s+='<path d="M121 192Q105 147 62 133M121 175Q165 146 175 102M110 142L75 74M116 144L159 58" fill="none" stroke="'+stem+'" stroke-width="'+(sw*.44)+'" stroke-linecap="round"/>';
+  if(stage===2){
+    // Lift the canopy off the soil. Branches and highlights remain visible as the tree fills out.
+    s+='<path d="M89 224Q114 213 105 165L86 131L69 118L79 109L117 143L157 101L158 119L130 158Q121 209 150 223L125 219L112 224L111 219Z" fill="#6b452c"/>'+
+       '<path d="M101 220Q121 212 110 157Q89 123 79 119Q105 135 117 151L146 123L123 157Q114 203 126 218L115 212Z" fill="#b88550"/>'+
+       '<path d="M110 211Q118 199 113 168M122 195Q119 175 126 154M116 158L105 143" stroke="#d6a777" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    s+='<g transform="translate(-8 0) scale(1.065 .83)">';
+    const clusters=[[52,123,46,37],[177,127,46,37],[120,132,51,45],[89,94,56,52],[158,79,58,55],[53,73,41,43],[187,79,37,43],[117,48,48,44]];
+    for(const [cx,cy,rx,ry] of clusters){
+      s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="url(#'+(cy>90?'shade':k===4?'sage':'sunlit')+')"/>';
+      for(let j=0;j<10;j++){
+        const angle=j*.628+cy/13,xx=Math.round(cx+Math.cos(angle)*rx*.79),yy=Math.round(cy+Math.sin(angle)*ry*.76);
+        s+='<ellipse cx="'+xx+'" cy="'+yy+'" rx="'+(12+j%6)+'" ry="'+(12+(j+3)%7)+'" fill="url(#'+leaves[(cy+j)%4]+')"/>';
+      }
+    }
+  }
+  const rings=stage===2?4:stage===1?3:2;
+  for(let row=0;row<rings;row++){
+    const count=[8,13,17][stage]-row*2,rad=1-row*.23;
+    for(let i=0;i<count;i++){
+      const a=(i+.33*row+k*.04)*Math.PI*2/count;
+      const dx=Math.cos(a)*rad*w,dy=Math.sin(a)*rad*h;
+      const x=Math.round(120+dx*.47),cy=Math.round(y+dy*.47);
+      const rot=Math.round(Math.atan2(dy,dx)*180/Math.PI)+((i*23+row*7)%25)-3;
+      const style=leaves[(i*3+row+(dy<0?2:0))%4];
+      const scale=+(Math.hypot(dx,dy)*.0095+.21).toFixed(2);
+      s+=leaf(x,cy,rot,scale,style,k===1?.82:k===0?1.3:1);
+      if(tree||i%2===0)s+=leaf(x,cy,rot+28,+(scale*.74).toFixed(2),leaves[(i+2)%4],1.1);
+    }
+  }
+  if(!tree)s+=leaf(118,199,206,.65,'sunlit')+leaf(120,200,-18,.71,'lime');
+  for(let i=0;i<(stage+1)*3;i++){
+    const a=i*2.4+k+.5,x=Math.round(120+Math.cos(a)*.85*w),cy=Math.round(y+Math.sin(a)*.81*h);
+    s+='<use href="#tinyFlower" transform="translate('+x+' '+cy+') scale('+(i%2?.68:.91)+')"/>';
+  }
+  const pts=fruitPoints(n);
+  // Dense harvests use bunches on the map. The diary has one fruit per visit.
+  const offset=n>60?n%60:0;
+  for(let i=0;i<pts.length;i++){
+    const [x,cy,z]=pts[(i+offset)%pts.length],turn=(i*37+k*7)%39-16;
+    const reach=k===1?12:0;
+    const highlight=i===pts.length-1&&animated;
+    s+='<path d="M'+(x+reach)+' '+(cy-13)+'q-5 -8 2 -14" stroke="#4e6923" stroke-width="2.9" fill="none"/><g transform="translate('+x+' '+cy+') scale('+z+') rotate('+turn+')"><g class="produce'+(highlight?' newest':'')+'"><ellipse cy="7" rx="22" ry="21" fill="#442b14" opacity=".14"/><use href="#f'+k+'"/></g></g>';
+  }
+  if(stage===2)s+='</g>';
+  if(n>60)s+='<g transform="translate(172 188)"><path d="M-25 -4H25L20 24H-20Z" fill="#ad7041" stroke="#795333" stroke-width="3"/><path d="M-22 1Q-22 -30 0 -30T22 1" fill="none" stroke="#795333" stroke-width="4"/><text text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" fill="white" y="15">'+(n-60)+'</text></g>';
+  s+=leaf(112,217,199,.41,'shade')+leaf(130,216,-4,.39,'sunlit');
+  return s+'</svg>';
+}
+const fruitIcon=k=>'<svg class="harvest" aria-hidden="true" viewBox="-35 -36 70 70"><use href="#f'+k+'"/></svg>';
+const fruitView=(p,animate=false)=>'<span class="botanical">'+plantSVG(p.kind,total(p),animate)+'</span>';
+
+$('illustrations').innerHTML=svgDefs();
 function sizeOf(p) {
-  const base=Math.min(width*.133,height*.211);
-  return Math.round((width<600 && height>width?Math.min(width*.245,height*.154):base)*[.97,.98,1.21,1,.97,1.08][p.kind]);
+  const n=total(p),stage=phase(n);
+  const base=width<600&&height>width?Math.min(width*.258,height*.164):Math.min(width*.132,height*.219);
+  return Math.round(base*([1.04,1.22,1.45][stage]+Math.min(4,n-(stage===0?1:stage===1?3:7))*.021));
 }
 function at(item){
   if(width<600 && height>width){
@@ -716,7 +984,8 @@ function drawPlants(growingId){
     button.title=p.title;
     button.style.width=sizeOf(p)+'px';
     button.style.zIndex=Math.round(loc.y*100)+2;
-    button.innerHTML=sprite(p.kind)+'<span class="tag">'+esc(shortTitle(p))+'</span>';
+    button.innerHTML=fruitView(p,p.id===growingId)+'<span class="tag"><span class="tagText">'+esc(shortTitle(p))+'</span><span class="fruitCount">'+icon('foot')+total(p)+'</span></span>';
+    button.setAttribute('aria-label','翻看 '+p.title+'，'+total(p)+' 次足迹');
     position(button,loc.x,loc.y);
     button.onclick=e=>{
       e.stopPropagation();if(planting||saving)return;
@@ -818,6 +1087,7 @@ scene.onclick=e=>{
   walkTo({x:clamp(x,.063,.94),y:clamp(y,minY,.89)});
 };
 function controls(){
+  gardenBar();
   $('bubble').hidden=!near||!!pending||planting;
   document.querySelector('.controls').classList.toggle('busy',!!pending||planting);
   $('visitor').hidden=!guest;
@@ -832,7 +1102,8 @@ function controls(){
   }
   if(planting){actions.innerHTML='<button class="light" disabled>正在种植…</button>';return;}
   if(guest){
-    actions.innerHTML='<button class="primary" id="backHome">'+icon('garden')+'回我的花园</button>';
+    actions.innerHTML='<button class="primary" id="backHome">'+icon('garden')+'回我的花园</button>'+((liveGuest()||guestRef==='demo')?'<button id="footAction" class="light">'+icon('foot')+'留下足迹</button>':'');
+    if($('footAction'))$('footAction').onclick=chooseMemory;
     $('backHome').onclick=()=>go('home');return;
   }
   if(pending){
@@ -846,7 +1117,8 @@ function controls(){
     };
     return;
   }
-  actions.innerHTML='<button class="primary" id="plant">'+icon('sprout')+'种下新味道</button>';
+  actions.innerHTML='<button class="primary" id="plant">'+icon('sprout')+'种下新味道</button>'+(mine.plants.length?'<button id="footAction" class="light">'+icon('foot')+'留下足迹</button>':'');
+  if($('footAction'))$('footAction').onclick=chooseMemory;
   $('plant').onclick=()=>editor();
 }
 function parseMap(raw){
@@ -868,13 +1140,18 @@ function editor(old,wish){
   if(planting||pending||saving||guest)return;
   if(syncing)return announce('正在同步小园，稍后再试。');
   if(!ready)return announce('未能读取存档，请刷新后再试。');
-  let kind=old?.kind??wish?.kind??mine.plants.length%6;
+  const infer=txt=>/火锅|烧烤|麻辣|串串|川菜|冒菜|辣椒/.test(txt)?1:/甜品|蛋糕|草莓|千层|甜点|冰粉|甜食/.test(txt)?0:/果汁|柠檬|茶饮/.test(txt)?5:null;
+  let picked=!!(old||wish),kind=old?.kind??wish?.kind??infer(mine.name)??mine.plants.length%6;
   showDialog('<h2>'+(old?'整理这段回忆':'种下新味道')+'</h2><form id="entryForm">'+
     '<label for="map">高德地图分享链接</label><input id="map" maxlength="2048" placeholder="粘贴链接，或整段高德分享内容" required autocomplete="off"><div id="match" class="sub"></div><label hidden id="titleLabel" for="titleField">店名（选填）</label><input hidden id="titleField" maxlength="120" placeholder="填店名，或留空用回忆开头">'+
     '<label for="writing">想记录的内容</label><textarea id="writing" maxlength="1500" placeholder="那天和谁一起吃的？还记得第一口的味道吗？" required></textarea>'+
-    '<span class="label">选一颗种子</span><div class="choices">'+kinds.map((k,i)=>'<button class="choice" type="button" data-kind="'+i+'" aria-pressed="'+(kind===i)+'">'+sprite(i)+k+'</button>').join('')+'</div>'+
+    '<span class="label">选一颗种子</span><div class="choices">'+kinds.map((k,i)=>'<button class="choice" type="button" data-kind="'+i+'" aria-pressed="'+(kind===i)+'">'+'<span class="botanical">'+plantSVG(i,1)+'</span>'+k+'</button>').join('')+'</div>'+
     errorBox+
     '<button class="primary" type="submit">'+icon('sprout')+(old?'保存回忆':'去花园选位置')+'</button></form>');
+  if(!old){
+    const heading=modal.querySelector('h2');
+    heading.insertAdjacentHTML('afterend','<p class="sub">种在「'+esc(mine.name)+'」，第一次到访就会结出一颗果实。</p>');
+  }
   let raw='';
   function titleOption(value){
     $('titleField').value=value||'';
@@ -882,9 +1159,30 @@ function editor(old,wish){
     $('match').innerHTML='<button class="link" type="button" id="rename">'+icon('pencil')+'<span>'+esc(value||'补个店名（选填）')+'</span></button>';
     $('rename').onclick=()=>{$('match').replaceChildren();$('titleLabel').hidden=$('titleField').hidden=false;$('titleField').focus();};
   }
+  function revisit(url){
+    $('repeatNudge')?.remove();
+    if(old||!url)return;
+    const same=mine.plants.find(p=>p.url===url);
+    if(!same)return;
+    const b=document.createElement('button');b.id='repeatNudge';b.type='button';
+    b.innerHTML=icon('foot')+'这家已种过，给它留下足迹';
+    $('titleField').after(b);
+    b.onclick=()=>{
+      const draft=$('writing').value.trim();
+      if(draft.length>300)return warn(Error('足迹可记 300 字，精简一下，或继续种成新植株。'));
+      stepPanel(same,draft,wish);
+    };
+  }
   function match(){
-    const item=parseMap(raw||$('map').value);
-    if(item)titleOption(item.title);
+    const item=parseMap(raw||$('map').value);revisit(item?.url);
+    if(item){
+      titleOption(item.title);
+      const first=infer(item.title+item.info)??infer(mine.name);
+      if(!picked&&first!==null){
+        kind=first;
+        for(const el of modal.querySelectorAll('.choice'))el.setAttribute('aria-pressed',Number(el.dataset.kind)===kind);
+      }
+    }
     else{$('match').replaceChildren();$('titleField').value='';$('titleLabel').hidden=$('titleField').hidden=true;}
   }
   $('map').onpaste=e=>{
@@ -893,9 +1191,9 @@ function editor(old,wish){
     if(item){e.preventDefault();raw=clip;$('map').value=item.url;match();}
   };
   $('map').oninput=()=>{raw='';match();};
-  if(old||wish){const existing=old||wish;$('map').value=existing.url;$('writing').value=old?.note||'';titleOption(existing.title);}
+  if(old||wish){const existing=old||wish;$('map').value=existing.url;$('writing').value=old?.note||'';titleOption(existing.title);revisit(existing.url);}
   for(const el of modal.querySelectorAll('.choice'))el.onclick=()=>{
-    kind=Number(el.dataset.kind);
+    picked=true;kind=Number(el.dataset.kind);
     for(const button of modal.querySelectorAll('.choice'))button.setAttribute('aria-pressed',button===el);
     play([392,523+kind*35]);
   };
@@ -1075,20 +1373,217 @@ async function germinate(item,stand,automatic){
     star.style.setProperty('--color',['#fffefa','#fbd34c','#fff4bc'][i%3]);
   }
   if(cloud?.dirty)return announce('植物已种在本机，云端尚未更新。请打开「同步与分享」。',5200);
-  announce('「'+shortTitle(item)+'」长成了'+kinds[item.kind]+'，点它重温这一餐。',3600);
+  announce('「'+shortTitle(item)+'」长成了'+kinds[item.kind]+'，收获了第一颗果实。',3600);
 }
 
+const orchards=new Map();
+let guestEdition=0;
+const liveGuest=()=>!!(guest&&guestRef&&guestRef!=='demo');
+const guestStore=id=>'shiguang-retract-'+id;
+const demoKey='shiguang-walkthrough-v1';
+function getDemo(){
+  const g=fresh();g.name='成都的三顿饭 · 示范花园';
+  try{
+    const raw=JSON.parse(localStorage.getItem(demoKey)||'{}');
+    for(const p of g.plants){
+      // Practice threshold crossings in a separate sample. Never seed a player's visits.
+      const n=p.id==='pepper'?5:p.id==='berry'?1:0;
+      p.visits=voices(raw[p.id]||Array.from({length:n},(_,i)=>({stamp:Date.UTC(2026,11,2+i),note:'成长演示 · 第 '+(i+2)+' 次到访'})));
+    }
+  }catch{}
+  return g;
+}
+function visitors(p){
+  if(guest)return p.guests||[];
+  const live=orchards.get(focusShare().slug);
+  return live?.plants.find(q=>q.id===p.id&&q.url===p.url)?.guests||[];
+}
+function total(p){return 1+(p.visits?.length||0)+visitors(p).length;}
+function progress(p){
+  const n=total(p),left=n<3?3-n:n<7?7-n:0;
+  return '<div class="stageIntro"><b>'+stages[phase(n)]+' · '+bloomName(p.kind,n)+'</b><div class="growthTrack" aria-hidden="true"><i style="width:'+Math.min(100,n/7*100)+'%"></i></div><span>'+(left?'再留 '+left+' 次足迹，长成'+stages[phase(n)+1]:'每一次再来，都会结出新'+(p.kind>1&&p.kind<5?'花':'果实'))+'</span></div>';
+}
+async function loadLive(slug){
+  const data=await api('visit/'+slug);
+  return {garden:readPlot(data.garden,true),edition:data.edition};
+}
+let refreshingSteps=false;
+async function refreshVisitors(){
+  const slug=guest?guestRef:focusShare().slug;
+  if(refreshingSteps||!slug||slug==='demo'||document.hidden||planting||saving||syncing||pending||modal.open||screen==='community')return;
+  refreshingSteps=true;
+  const from=guest,key=gid();
+  try{
+    const old=new Map(garden().plants.map(p=>[p.id,total(p)]));
+    const {garden:g,edition}=await loadLive(slug);
+    if(guest!==from||key!==gid()||planting||pending||saving||syncing||modal.open||slug!==(guest?guestRef:focusShare().slug))return;
+    if(guest){guest=g;guestEdition=edition;}
+    else orchards.set(slug,g);
+    const changed=pageItems().find(p=>total(p)>(old.get(p.id)||1));
+    if(screen==='home'){
+      currentPage=Math.min(lastPage(),currentPage);
+      drawPlants(changed?.id);controls();
+      if(changed&&old.has(changed.id)){celebrate(changed);announce('「'+shortTitle(changed)+'」有新的足迹，结出新果实了。');}
+    }else if(screen==='notes'&&!$('query')?.value&&document.activeElement!==$('query'))journal();
+  }catch(err){
+    if(err.status===404){
+      orchards.delete(slug);
+      if(from&&guest===from){go('community');announce('这座花园已收回分享。');}
+      else if(!guest&&screen==='home')drawPlants();
+    }
+  }finally{refreshingSteps=false;}
+}
+function growTo(p){
+  const viewing=!!guest;
+  modal.close();
+  if(!viewing&&screen!=='home')go('home');
+  if(currentPage!==p.page){currentPage=p.page;drawPlants();}
+  const q=at(p);controls();
+  const gap=Math.max(sizeOf(p)*.59+avatar.offsetWidth*.38,Math.min(width*.2,137));
+  const dest={x:clamp(q.x+(q.x>.5?-1:1)*Math.min(.30,gap/width),.072,.92),y:Math.min(q.y+.05,.85)};
+  const finish=()=>{
+    drawPlants(p.id);celebrate(p);$('bubble').hidden=true;
+    const n=total(p),grown=n===3||n===7;
+    announce((grown?'长成'+stages[phase(n)]+'了！':'留下了第 '+n+' 次足迹。')+'现在有 '+bloomName(p.kind,n)+'。'+(!guest&&cloud?.dirty?' 已保存在本机，等待同步。':''),3700);
+  };
+  if(reduced||distance(dest)<40){stop();Object.assign(player,dest);placePlayer();finish();}
+  else walkTo(dest,finish);
+}
+function celebrate(p){
+  const q=at(p),n=total(p),r=sizeOf(p),fx=$('effects');
+  play(n===3||n===7?[392,493,587,784,988,1175]:[523,659,784,1047]);
+  if(reduced)return;
+  const wave=dot(fx,'ringWave',q.x,q.y,1500);
+  wave.style.width=r*.64+'px';
+  for(let j=0;j<17;j++){
+    const a=Math.PI*2*j/17;
+    const d=dot(fx,'pollen',q.x,q.y-r/height*.45,2000);
+    d.style.setProperty('--dx',Math.cos(a)*r*(.42+Math.random()*.48)+'px');
+    d.style.setProperty('--dy',Math.sin(a)*r*.54-r*.24+'px');
+    d.style.setProperty('--tone',['#fff7cf','#e6ae34','#fffffa','#8aaf42'][j%4]);
+    d.style.animationDelay=(.2+Math.random()*.48)+'s';
+    d.textContent=j%3?'✦':'❀';
+  }
+  const gain=dot(fx,'gain',q.x,q.y-r/height*.65,2000);
+  gain.innerHTML=fruitIcon(p.kind)+'＋1';
+}
+function chooseMemory(){
+  if(planting||pending||saving||syncing)return;
+  const items=garden().plants;
+  if(!items.length)return editor();
+  showDialog('<h2>这次又去了哪家？</h2><input type="search" placeholder="搜索店名" id="stepQuery" aria-label="搜索店名"><div id="repeatList" class="plotList"></div>');
+  function filter(){
+    const list=$('repeatList'),query=$('stepQuery').value.trim().toLowerCase();list.replaceChildren();
+    [...items].reverse().filter(p=>(p.title+' '+p.place).toLowerCase().includes(query)).forEach(p=>{
+      const b=document.createElement('button');b.className='stepMatch';
+      b.innerHTML=fruitView(p)+'<span><b>'+esc(p.title)+'</b><small>'+stages[phase(total(p))]+' · '+total(p)+' 次足迹</small></span>'+icon('foot');
+      b.onclick=()=>stepPanel(p);list.append(b);
+    });
+    if(!list.children.length)list.innerHTML=small('没找到这家店，试试其他关键词。');
+  }
+  $('stepQuery').oninput=filter;filter();
+}
+function stepPanel(p,draft='',wish=null){
+  if(saving||syncing||planting||pending)return;
+  const live=liveGuest(),demo=guest&&guestRef==='demo';
+  if(guest&&!live&&!demo)return;
+  const count=total(p),k=p.kind;
+  const secret=uid()+uid();
+  showDialog('<h2>留下足迹</h2><div class="forecast"><div>'+fruitView(p)+'<small>现在</small></div><span>'+icon('foot')+'</span><div><span class="botanical">'+plantSVG(k,count+1,true)+'</span><small>'+bloomName(k,count+1)+'</small></div></div>'+
+    '<h3 class="stepShop">'+esc(p.title)+'</h3>'+small(count===2||count===6?'这一餐会让它长成'+stages[phase(count+1)]+'。':'这次到访会为它添上'+bloomName(k,1)+'。')+
+    '<form id="stepForm">'+(live?'<label for="nickname">署名（选填）</label><input id="nickname" placeholder="一位食客" maxlength="16" autocomplete="off">':'')+
+    '<label for="visitNote">这次想记住什么？（选填）</label><textarea id="visitNote" maxlength="300" placeholder="这次多加了一份虾滑，还是和上次的朋友。"></textarea>'+
+    small(live?'足迹、署名和日期将公开显示在这株植物下。你可以在这个浏览器撤回。':demo?'示范园的体验足迹只保存在此浏览器。':focusShare().slug?'这次只记在自己的花园。想让朋友看到，需更新公开版并勾选分享足迹。':'只记在自己的花园。')+
+    errorBox+'<button type="submit" class="primary wide" id="saveStep">'+icon('foot')+(live?'公开留下足迹':'确认到访，结出果实')+'</button></form>');
+  $('visitNote').value=draft;
+  $('stepForm').onsubmit=async e=>{
+    e.preventDefault();if(saving||syncing)return;
+    const note=$('visitNote').value.trim(),stamp=Date.now(),el=$('saveStep');
+    if(note.length>300)return warn(Error('足迹最多 300 字。'));
+    const orig=el.innerHTML;el.disabled=true;el.textContent='记录中…';
+    try{
+      let next;
+      if(live){
+        syncing=true;
+        const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode('step:'+guestRef+':'+secret))),n=>n.toString(16).padStart(2,'0')).join('');
+        try{localStorage.setItem(guestStore(id),secret);}catch{throw Error('请允许浏览器存储撤回凭据，再留下足迹。');}
+        const {entry}=await api('step',{slug:guestRef,plant:p.id,nickname:$('nickname').value.trim(),note,secret,edition:guestEdition});
+        voices([entry],true);
+        next={...p,guests:[...(p.guests||[]).filter(t=>t.id!==entry.id),entry]};
+        guest.plants=guest.plants.map(q=>q.id===p.id?next:q);
+        if(isMine(guestRef))orchards.set(guestRef,guest);
+      }else{
+        if(p.visits?.length>=500)throw Error('这株植物已有 500 条复访足迹。');
+        next={...p,visits:[...(p.visits||[]),{stamp,note}]};
+        if(demo){
+          const plants=guest.plants.map(q=>q.id===p.id?next:q);
+          localStorage.setItem(demoKey,JSON.stringify(Object.fromEntries(plants.map(q=>[q.id,q.visits||[]]))));
+          guest.plants=plants;
+        }else await save({...mine,plants:mine.plants.map(q=>q.id===p.id?next:q),...(wish&&wish.url===p.url?{wishes:wishes().filter(w=>w.url!==p.url)}:{})});
+      }
+      syncing=false;growTo(next);
+    }catch(err){warn(err);el.disabled=false;el.innerHTML=orig;}
+    finally{syncing=false;}
+  };
+}
+function removalKey(id){try{return localStorage.getItem(guestStore(id))}catch{return null;}}
+function timeline(p){
+  const own=p.visits||[],posts=visitors(p),slug=guest?guestRef:focusShare().slug;
+  const list=own.map((s,i)=>({...s,i})).concat(posts).sort((a,b)=>b.stamp-a.stamp);
+  if(!list.length)return '';
+  return '<div class="timeline"><b>复访足迹 · '+list.length+' 次</b>'+list.map((s,i)=>{
+    const removable=s.id?(isMine(slug)||removalKey(s.id)):(!guest||guestRef==='demo');
+    return '<section class="lineStep">'+fruitIcon(p.kind)+'<div><div class="meta">'+esc(s.nickname||(guest&&guestRef!=='demo'?'园主':'我'))+' · '+stepDate(s.stamp)+'</div><p>'+esc(s.note||'来过这里。')+'</p></div>'+
+      (removable?'<button class="link" data-step="'+(s.id||s.i)+'">'+(s.id&&!removalKey(s.id)?'移除':'撤回')+'</button>':'')+'</section>';
+  }).join('')+'</div>';
+}
+function removeStep(p,id){
+  const remote=id.length===64,slug=guest?guestRef:focusShare().slug;
+  showDialog('<h2>移除这次足迹？</h2>'+small('这株植物会少一颗果实。'+(remote?'这条公开足迹会从大家看到的花园移除。':!guest&&slug?'已分享的内容需要另行更新公开版。':''))+errorBox+btn('confirmForget','确认移除','light danger')+btn('keepStep','保留'));
+  $('keepStep').onclick=()=>readEntry(p);
+  $('confirmForget').onclick=async()=>{
+    if(saving||syncing)return;
+    let next=p;
+    try{
+      if(remote){
+        syncing=true;
+        const secret=removalKey(id);
+        const auth=secret?{secret}:isMine(slug)?{token:(await keys(cloud.code)).token}:{};
+        await api('forget',{slug,plant:p.id,id,...auth});
+        const target=guest||orchards.get(slug);
+        const plant=target?.plants.find(q=>q.id===p.id);
+        if(plant)plant.guests=plant.guests?.filter(t=>t.id!==id);
+        if(guest&&isMine(slug))orchards.set(slug,guest);
+        try{localStorage.removeItem(guestStore(id));}catch{}
+      }else{
+        next={...p,visits:p.visits.filter((_,i)=>i!==Number(id))};
+        const plants=garden().plants.map(q=>q.id===p.id?next:q);
+        if(guest&&guestRef==='demo'){
+          localStorage.setItem(demoKey,JSON.stringify(Object.fromEntries(plants.map(q=>[q.id,q.visits||[]]))));guest.plants=plants;
+        }else if(!guest)await save({...mine,plants});
+      }
+      reloadView();readEntry(next);
+    }catch(err){warn(err);}finally{syncing=false;}
+  };
+}
 function readEntry(p,byCat=false){
   if(planting||pending)return;
   play([493,659]);
-  showDialog('<article class="entry"><div class="specimen">'+sprite(p.kind)+'</div>'+
-    '<div class="meta">'+(byCat?'小橘挑的这一餐 · ':'')+kinds[p.kind]+(p.date?' · '+esc(p.date):'')+'</div>'+
-    '<h2>'+esc(p.title)+'</h2><p class="sub">'+esc(p.info)+'</p><p class="sub">'+esc(p.place)+'</p>'+
-    '<p class="memo">'+esc(p.note)+'</p><div class="row">'+
+  const canStep=!guest||liveGuest()||guestRef==='demo';
+  showDialog('<article class="entry">'+(byCat?'<div class="meta">小橘挑的这一餐</div>':'')+
+    '<div class="entryTree">'+fruitView(p)+progress(p)+'</div>'+
+    '<h2>'+esc(p.title)+'</h2><p class="sub">'+esc([p.info,p.place].filter(Boolean).join(' · '))+'</p>'+
+    '<div class="row seeBtns">'+(canStep?'<button class="primary" id="leaveStep">'+icon('foot')+'留下足迹</button>':'')+
     '<a class="pill" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+icon('pin')+'高德地图</a>'+
-    (guest?'<button class="primary" id="wish"></button>':'')+
+    (guest?'<button class="light" id="wish"></button>':'')+
     (screen==='notes'?'<button class="light" id="locate">'+icon('garden')+'去看植株</button>':'')+
-    '</div>'+(guest?'<p class="sub copyhint" id="wishMessage" role="status"></p>'+errorBox:'')+(!guest?'<div class="smallrow"><button id="edit" class="link">编辑回忆</button><button id="remove" class="link danger">移除植株</button></div>':'')+'</article>');
+    '</div>'+(guest?'<p class="sub copyhint" id="wishMessage" role="status"></p>'+errorBox:'')+
+    '<div class="firstVisit"><div class="meta">'+fruitIcon(p.kind)+'初次种下'+(p.date?' · '+esc(p.date):'')+'</div><p class="memo">'+esc(p.note)+'</p></div>'+timeline(p)+
+    (!guest?'<div class="smallrow"><button id="edit" class="link">编辑回忆</button>'+(gardenCount()>1?'<button id="relocate" class="link">移动花园</button>':'')+'<button id="remove" class="link danger">移除植株</button></div>':'')+'</article>');
+  if(canStep)$('leaveStep').onclick=()=>stepPanel(p);
+  for(const el of modal.querySelectorAll('[data-step]'))el.onclick=()=>removeStep(p,el.dataset.step);
+  if($('relocate'))$('relocate').onclick=()=>movePanel(p);
+
   if($('locate'))$('locate').onclick=()=>{
     modal.close();go('home');currentPage=p.page;drawPlants();
     const q=at(p);
@@ -1123,12 +1618,141 @@ function shopOnly(p){
   const autoTitle=Array.from((p.note||'').split(/[，。！\n]/)[0]||p.note||'').slice(0,14).join('');
   return {url:u.href,kind:p.kind,title:p.title===autoTitle?'':part(p.title,120),place:part(p.place,250),info:part(p.info,100)};
 }
-function privateSave(value){
+const isGid=g=>typeof g==='string'&&(g==='home'||/^[a-f0-9]{32}$/.test(g));
+const uid=()=>crypto.randomUUID().replaceAll('-','');
+const gid=(g=mine)=>g.gid||'home';
+const currentPlot=g=>({name:g.name,gid:gid(g),plants:g.plants});
+const allPlots=(g=mine)=>[currentPlot(g),...(g.others||[])];
+const gardenCount=(g=mine)=>allPlots(g).length;
+const sumPlants=(g=mine)=>allPlots(g).reduce((n,m)=>m.plants.length+n,0);
+function focusPlot(g,id){
+  const all=allPlots(g),next=all.find(p=>p.gid===id);
+  if(!next||gid(g)===id)return g;
+  return {...g,...next,others:all.filter(p=>p.gid!==id)};
+}
+const focusShare=(id=gid())=>!cloud?{}:id==='home'?cloud:cloud.plots?.find(p=>p.gid===id)||{};
+const isMine=ref=>!!(cloud&&ref&&(ref===cloud["slug"]||cloud.plots?.some(s=>s.slug===ref)));
+function voices(arr,pub=false){
+  if(arr===undefined)return [];
+  if(!Array.isArray(arr)||arr.length>(pub?1500:500))throw Error('足迹数不正确。');
+  return arr.map(i=>{
+    if(!i||!Number.isSafeInteger(i.stamp)||i.stamp<1||i.stamp>8640000000000000||typeof i.note!=='string'||i.note.length>300)throw Error('足迹内容不正确。');
+    if(pub&&(typeof i.id!=='string'||!/^[0-9a-f]{64}$/.test(i.id)||typeof i.nickname!=='string'||i.nickname.length>16))throw Error('访客足迹不正确。');
+    return {note:i.note,stamp:i.stamp,...(pub?{id:i.id,nickname:i.nickname}:{})};
+  });
+}
+function readPlot(value,pub=false){
   const result=unpack(value);
+  if(!pub){
+    result.gid=value.gid??'home';
+    if(!isGid(result.gid))throw Error('花园编号无效。');
+  }
+  result.plants.forEach((p,i)=>{
+    const raw=value.plants[i];
+    if(raw.visits?.length)p.visits=voices(raw.visits);
+    if(pub&&raw.guests?.length)p.guests=voices(raw.guests,true);
+  });
+  return result;
+}
+function privateSave(value){
+  const result=readPlot(value);
+  if(value.others!==undefined){
+    if(!Array.isArray(value.others)||value.others.length>49)throw Error('花园数量无效。');
+    result.others=value.others.map(g=>readPlot(g));
+    const ids=allPlots(result).map(g=>g.gid);
+    if(new Set(ids).size!==ids.length||!ids.includes('home'))throw Error('花园编号重复或主花园缺失。');
+  }
   if(Array.isArray(value.wishes))result.wishes=value.wishes.slice(0,500).map(p=>p&&shopOnly({...p,note:''})).filter(Boolean);
   if(Array.isArray(value.friends))result.friends=value.friends.slice(0,300).filter(f=>f&&refOK(f.ref)&&typeof f.name==='string').map(f=>({name:f.name.slice(0,20),ref:f.ref}));
   return result;
 }
+function gardenBar(){
+  const dock=$('gardenBar');
+  dock.hidden=!!(guest||pending||planting);
+  $('plotLabel').textContent=mine.name;
+  $('plotLabel').title=mine.name;
+  $('openPlots').setAttribute('aria-label','切换花园 · '+mine.name);
+  $('world').classList.toggle('vacant',!guest&&!pending&&!planting&&!mine.plants.length);
+  const bud=$('emptyPlot');
+  if(!dock.hidden&&!mine.plants.length){
+    bud.hidden=false;
+    $('firstTitle').textContent='为「'+mine.name+'」种下第一株';
+  }else bud.hidden=true;
+}
+function choosePlot(id,stay=false){
+  if(saving||syncing||planting||pending)return;
+  const next=focusPlot(mine,id);
+  try{if(next!==mine)persist(next,cloud);}
+  catch(e){return warn(e);}
+  if(modal.open)modal.close();
+  bookTab='planted';currentPage=0;
+  Object.assign(player,{x:.47,y:.66});
+  go(stay?'notes':'home');refreshVisitors();
+}
+function switchPanel(stay=false){
+  if(planting||pending||saving||syncing)return;
+  const all=allPlots();
+  showDialog('<h2>我的花园</h2><p class="sub">共 '+all.length+' 座花园 · '+sumPlants()+' 株美食</p><div class="plotList">'+all.map((g,i)=>
+    '<div class="plotRow'+(!i?' isHere':'')+'"><button class="plotPick" data-n="'+i+'"><span class="plotSprigs">'+(g.plants.length?g.plants.slice(-3).map(p=>fruitIcon(p.kind)).join(''):icon('sprout'))+'</span><span><b>'+esc(g.name)+'</b><small>'+g.plants.length+' 株'+(focusShare(g.gid).slug?' · 已公开':'')+(!i?' · 当前':'')+'</small></span></button>'+
+    '<button class="renamePlot" data-p="'+i+'" aria-label="重命名 '+esc(g.name)+'">'+icon('pencil')+'</button></div>').join('')+'</div>'+btn('createPlot','＋ 新增花园','primary')+errorBox);
+  for(const el of modal.querySelectorAll('.plotPick'))el.onclick=()=>choosePlot(all[Number(el.dataset.n)].gid,stay);
+  for(const el of modal.querySelectorAll('.renamePlot'))el.onclick=()=>gardenEditor(all[Number(el.dataset.p)]);
+  $('createPlot').onclick=()=>gardenEditor();
+}
+function gardenEditor(g){
+  if(saving||syncing||planting||pending)return;
+  const names=['火锅花园','甜品花园','校园小馆','夜宵花园'];
+  showDialog('<h2>'+(g?'给花园改名':'新增花园')+'</h2>'+
+    '<div class="littleField">'+[1,0,5].map((k,i)=>plantSVG(k,[1,3,1][i])).join('')+'</div>'+
+    '<form id="newPlotForm"><label for="plotName">花园名字</label><input id="plotName" required maxlength="20" autocomplete="off" value="'+esc(g?.name||'')+'" placeholder="比如，火锅花园">'+
+    '<div class="suggestNames">'+names.map(n=>'<button type="button">'+n+'</button>').join('')+'</div>'+
+    small(g?'已分享的花园需另行更新公开版。':'这里会有独立的草地和手账。新花园默认私密。')+
+    errorBox+'<button id="savePlot" class="primary wide">'+icon(g?'pencil':'sprout')+(g?'保存名字':'创建并进入')+'</button></form>');
+  const input=$('plotName');
+  for(const it of modal.querySelectorAll('.suggestNames button'))it.onclick=()=>{input.value=it.textContent;};
+  $('newPlotForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(saving)return;
+    const name=input.value.trim();
+    if(!name)return warn(Error('起一个喜欢的名字吧。'));
+    if(allPlots().some(o=>o.gid!==g?.gid&&o.name===name))return warn(Error('已经有同名花园了，换个名字吧。'));
+    if(!g&&gardenCount()>=50)return warn(Error('已拥有 50 座花园。'));
+    const id=g?.gid||uid();
+    const next=g?{...mine,...(id===gid()?{name}:{}),others:(mine.others||[]).map(o=>o.gid===id?{...o,name}:o)}:
+      {...mine,gid:id,name,plants:[],others:allPlots()};
+    $('savePlot').disabled=true;
+    try{
+      await save(next);
+      if(g){reloadView();switchPanel(screen==='notes');}
+      else{choosePlot(id);play([392,523,659,784]);}
+    }catch(err){$('savePlot').disabled=false;warn(err);}
+  };
+}
+function movePanel(p){
+  const options=allPlots().slice(1);
+  showDialog('<h2>移到另一座花园</h2>'+small('「'+esc(shortTitle(p))+'」和你的足迹会一起搬过去。已发布的内容和访客足迹留在原公开版，更新公开版时可移除。')+
+    '<div class="plotList">'+options.map((o,i)=>'<button data-move="'+i+'" class="option">'+icon('garden')+'<span>'+esc(o.name)+'</span>'+o.plants.length+' 株</button>').join('')+'</div>'+errorBox);
+  for(const el of modal.querySelectorAll('[data-move]'))el.onclick=async()=>{
+    if(saving)return;
+    const target=options[Number(el.dataset.move)];
+    if(target.plants.length>=500)return warn(Error('这座花园已满。'));
+    if(target.plants.some(q=>q.url===p.url))return warn(Error('目标花园里已有这家店，可以直接去留下足迹。'));
+    const np={...p,id:crypto.randomUUID()};
+    const slots=[[.27,.42],[.67,.34],[.72,.65],[.28,.74],[.49,.54]];
+    outer:for(let page=0;page<500;page++)for(const [x,y] of slots){
+      if(!target.plants.some(q=>q.page===page&&Math.abs(at(q).x-x)<.33&&Math.abs(at(q).y-y)<.25)){
+        Object.assign(np,{page,x,y});break outer;
+      }
+    }
+    const next={...mine,plants:mine.plants.filter(q=>q.id!==p.id),others:options.map(g=>g===target?{...g,plants:g.plants.concat(np)}:g)};
+    try{await save(focusPlot(next,target.gid));choosePlot(target.gid);currentPage=np.page;drawPlants(np.id);announce('已移入「'+target.name+'」。');}
+    catch(e){warn(e);}
+  };
+}
+$('openPlots').onclick=()=>switchPanel();
+$('newPlot').onclick=()=>gardenEditor();
+$('emptyPlot').onclick=()=>editor();
+
 async function flipFriend(ref,name){
   if(!refOK(ref)||saving||syncing)return;
   const old=friends().some(f=>f.ref===ref);
@@ -1142,7 +1766,7 @@ async function flipFriend(ref,name){
 function guestRibbon(){
   const bar=$('visitor');
   bar.innerHTML='<span>正在逛 · '+esc(guest.name)+'</span>';
-  if(!guestRef||cloud?.slug===guestRef)return;
+  if(!guestRef||isMine(guestRef))return;
   const marked=friends().some(f=>f.ref===guestRef);
   const b=document.createElement('button');b.setAttribute('aria-pressed',marked);
   b.id='bookmark';b.innerHTML=icon('heart')+(marked?'已收藏':'收藏花园');
@@ -1186,23 +1810,24 @@ function wishCard(p){
 }
 function journal(queryText=''){
   const wanted=bookTab==='wanted';
-  paper.innerHTML='<div class="shelf"><div class="bar"><div><h1>美食手账</h1><p class="sub">'+status()+'</p></div>'+
+  paper.innerHTML='<div class="shelf"><div class="bar"><div><h1>美食手账</h1><button class="plotChooser" id="journalPlots">'+icon('garden')+'<span>'+esc(mine.name)+'</span>'+icon('down')+'</button></div>'+
     '<div class="search">'+icon('search')+'<input id="query" type="search" placeholder="找店名、地址或回忆" aria-label="搜索手账"></div>'+
     '<button class="primary" id="add">'+icon('sprout')+'种下新味道</button></div>'+
     '<div class="tabs"><button id="planted" aria-pressed="'+!wanted+'">种过的 <em>'+mine.plants.length+'</em></button>'+
     '<button id="wanted" aria-pressed="'+wanted+'">'+icon('heart')+'想吃 <em>'+wishes().length+'</em></button></div>'+
     '<div id="list" class="cardgrid"></div></div>';
+  $('journalPlots').onclick=()=>switchPanel(true);
   $('add').onclick=()=>editor();
   for(const tab of ['wanted','planted'])$(tab).onclick=()=>{bookTab=tab;journal($('query').value);};
   $('query').value=queryText;
   const render=()=>{
     const query=$('query').value.trim().toLowerCase(),list=$('list');list.replaceChildren();
     for(const p of [...(wanted?wishes():mine.plants)].reverse()){
-      if(![p.title,p.place,p.note,p.info,kinds[p.kind]].join(' ').toLowerCase().includes(query))continue;
+      if(![p.title,p.place,p.note,p.info,kinds[p.kind],...(p.visits||[]).map(s=>s.note),...visitors(p).map(s=>s.note)].join(' ').toLowerCase().includes(query))continue;
       if(wanted){list.append(wishCard(p));continue;}
       const el=document.createElement('button');el.className='journal';
-      el.innerHTML=sprite(p.kind)+'<div><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.info||p.place)+'</div></div>'+
-        '<p>'+esc(p.note)+'</p><div class="meta">'+kinds[p.kind]+(p.date?' · '+esc(p.date):'')+'</div>';
+      el.innerHTML=fruitView(p)+'<div><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.info||p.place)+'</div></div>'+
+        '<p>'+esc(p.note)+'</p><div class="meta">'+total(p)+' 次足迹 · '+stages[phase(total(p))]+' · '+kinds[p.kind]+(p.date?' · '+esc(p.date):'')+'</div>';
       el.onclick=()=>readEntry(p);list.append(el);
     }
     if(!list.children.length){
@@ -1216,7 +1841,8 @@ function journal(queryText=''){
   $('query').oninput=render;render();
 }
 
-function visit(data,ref=""){
+function visit(data,ref="",edition=0){
+  guestEdition=edition;
   if(!data||!Array.isArray(data.plants))return;
   go('home');guest=data;guestRef=ref;currentPage=0;
   Object.assign(player,{x:.46,y:.66});placePlayer();drawPlants();controls();
@@ -1243,7 +1869,7 @@ function openFile(restore){
       if(modal.open)modal.close();
       received=g;visit(g);return;
     }
-    showDialog('<h2>恢复花园备份？</h2><p>「'+esc(g.name)+'」有 '+g.plants.length+' 株植物，会替换本机想吃清单、花园收藏和 '+mine.plants.length+' 株。可以先备份当前记录。</p>'+errorBox+
+    showDialog('<h2>恢复花园备份？</h2><p>「'+esc(g.name)+'」有 '+g.plants.length+' 株植物，备份含 '+gardenCount(g)+' 座花园，会替换本机全部花园、私人足迹和收藏。可以先备份当前记录。</p>'+errorBox+
       '<button class="light wide" id="before">备份当前花园</button><button class="primary wide" id="restore">确认替换</button>');
     $('before').onclick=backup;
     $('restore').onclick=async()=>{
@@ -1276,7 +1902,7 @@ function showCode(){
   $('copyCode').onclick=()=>copyValue($('copyCode'),cloud.code,field);
 }
 function startCloud(){
-  panel('开启云端同步',small('当前 '+mine.plants.length+' 条记录会连同想吃清单、花园收藏一起在设备上加密再上传。今后编辑会自动同步，花园默认只对持有同步码的人可见。')+
+  panel('开启云端同步',small('全部 '+gardenCount()+' 座花园的 '+sumPlants()+' 株植物、私人足迹会连同想吃清单、花园收藏一起在设备上加密再上传。今后编辑会自动同步，花园默认只对持有同步码的人可见。')+
     small('开启后，请保存私人同步码。它是换设备时打开同一座花园的凭证。')+btn('enable','确认开启同步','primary'));
   $('enable').onclick=()=>doTask('正在建立存档…',async()=>{
     if(transient)throw Error('浏览器禁用了存储，请先开启本地存储。');
@@ -1298,8 +1924,8 @@ function joinCloud(){
   });
 }
 function previewSync(val,conflict){
-  panel(conflict?'两台设备都有新记录':'确认连接花园',small('云端的「'+esc(val.garden.name)+'」有 '+val.garden.plants.length+' 株植物，更新于 '+esc(dateLabel(val.remote.changed))+'。本机有 '+mine.plants.length+' 株。')+
-    small('使用云端版本将替换本机的回忆、想吃清单和花园收藏。你可以先导出一份本机备份。')+
+  panel(conflict?'两台设备都有新记录':'确认连接花园',small('云端的共 '+gardenCount(val.garden)+' 座花园、'+sumPlants(val.garden)+' 株植物，更新于 '+esc(dateLabel(val.remote.changed))+'。本机有 '+gardenCount()+' 座花园、'+sumPlants()+' 株。')+
+    small('使用云端版本将替换本机所有花园的回忆和私人足迹、想吃清单和花园收藏。你可以先导出一份本机备份。')+
     btn('localBackup','导出本机备份')+btn('adopt',conflict?'使用云端版本':'连接并使用云端版本','primary')+
     (conflict?btn('keepMine','用本机版本替换云端'):''));
   $('localBackup').onclick=backup;
@@ -1308,7 +1934,7 @@ function previewSync(val,conflict){
     catch(e){warn(e);}
   };
   if(conflict)$('keepMine').onclick=()=>{
-    panel('替换云端记录？',small('将以这台设备的 '+mine.plants.length+' 条记录覆盖云端 '+val.garden.plants.length+' 条记录，公开版保持不变。')+
+    panel('替换云端记录？',small('将以本机全部 '+gardenCount()+' 座花园覆盖云端 '+gardenCount(val.garden)+' 座花园，公开版保持不变。')+
       btn('overwrite','确认用本机记录替换','primary'));
     $('overwrite').onclick=()=>doTask('正在保存…',async()=>{
       const {token,key}=await keys(val.remote.code);
@@ -1339,7 +1965,7 @@ function manage(){
     };
   };
   $('erase').onclick=()=>{
-    panel('删除云端存档？',small('云端记录及其公开版将一并删除，所有设备的旧同步码随即失效。本机记录保留，已经发出的副本无法收回。')+
+    panel('删除云端存档？',small('所有花园的云端记录、公开版及访客足迹将一并删除，所有设备的旧同步码随即失效。本机记录保留，已经发出的副本无法收回。')+
       btn('eraseYes','确认删除云端存档','light danger'));
     $('eraseYes').onclick=()=>doTask('正在删除…',async()=>{
       const {token}=await keys(cloud.code);
@@ -1351,9 +1977,9 @@ function manage(){
 async function inviteCard(url,slug){
   if(typeof qrcode!=='function')throw Error('邀请卡组件未载入，请刷新后再试。');
   // Draw only the server's public version, even if the private save has changed.
-  const g=unpack((await api('visit/'+slug)).garden);
+  const {garden:g}=await loadLive(slug);
   const art=async file=>{const im=new Image();im.src='./art/'+file+'.webp';await im.decode();return im;};
-  const [lawn,plants,hero]=await Promise.all(['lawn','plants','hero'].map(art));
+  const [lawn,hero]=await Promise.all(['lawn','hero'].map(art));
   const c=document.createElement('canvas');c.width=960;c.height=1270;
   const ct=c.getContext('2d');ct.fillStyle='#fffaf0';ct.fillRect(0,0,960,1270);
   ct.fillStyle='#385439';ct.font='600 32px sans-serif';ct.fillText('食 光 小 园',65,94);
@@ -1370,7 +1996,11 @@ async function inviteCard(url,slug){
   for(const {x,y,p} of objects.sort((a,b)=>a.y-b.y)){
     const w=p?(p.kind===2?154:141):125;
     ct.beginPath();ct.ellipse(x,y-3,w*.35,10,0,0,Math.PI*2);ct.fillStyle='#64523340';ct.fill();
-    if(p)ct.drawImage(plants,300*(p.kind%3),300*Math.floor(p.kind/3),300,300,x-w/2,y-w*.93,w,w);
+    if(p){
+      const im=new Image(),count=1+(p.visits?.length||0)+(p.guests?.length||0);
+      im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plantSVG(p.kind,count,false,true).replace('<svg ','<svg width="480" height="496" '));
+      await im.decode();const size=w*(.9+.1*phase(count));ct.drawImage(im,x-size/2,y-size*.91,size,size);
+    }
     else ct.drawImage(hero,0,0,362,362,x-w/2,y-w*.98,w,w);
   }
   ct.restore();
@@ -1392,15 +2022,17 @@ function publicPanel(){
       btn('setup','去开启同步','primary'));
     $('setup').onclick=startCloud;return;
   }
-  const shared=!!cloud.slug;
-  const url=location.origin+location.pathname+'#garden='+cloud.slug;
-  panel(shared?'管理公开花园':'公开我的花园',small(shared?'上次公开于 '+esc(dateLabel(cloud.published))+'。本机新记录不会自动公开。':'确认后，任何人都能在广场看到你勾选的回忆。')+
+  const shared=!!focusShare().slug;
+  const url=location.origin+location.pathname+'#garden='+focusShare().slug;
+  panel(shared?'管理公开花园':'公开我的花园',small(shared?'上次公开于 '+esc(dateLabel(focusShare().published))+'。本机新记录不会自动公开。':'确认后，任何人都能在广场看到你勾选的回忆。')+
     (shared?btn('invite','生成邀请函','primary')+'<div class="smallrow"><button class="link" id="publicLink">复制公开链接</button><button class="link danger" id="hidePublic">撤回公开版</button></div><input id="pubLink" readonly hidden aria-label="公开链接">':'')+
     '<label for="pubName">花园名字</label><input id="pubName" maxlength="20" value="'+esc(mine.name)+'">'+
-    small('只公开勾选的回忆、日期和高德链接。想吃清单和花园收藏保持私密。'+(shared?'这次勾选的内容会替换上次公开的全部内容。':''))+
+    small('仅公开本园勾选的店铺、首条回忆、日期和地图链接。访客可留下公开足迹。'+(shared?'替换旧版后，取消展示的植株或更换链接的店会失去原有访客足迹。':''))+
     '<div id="sharedSelection"><div class="smallrow"><b id="countSelected"></b><button type="button" id="toggleAll" class="link">全选</button></div><div id="chooser">'+
     mine.plants.map((p,i)=>'<label class="pubSelect"><input type="checkbox" value="'+i+'"><span>'+esc(p.title)+'<span class="sub">'+esc(p.note)+'</span></span></label>').reverse().join('')+
-    '</div></div>'+btn('publish',shared?'确认更新公开版':'确认公开到大家的大花园','primary'));
+    '</div></div>'+ (mine.plants.some(p=>p.visits?.length)?'<label class="footToggle"><input type="checkbox" id="includeVisits">同时公开所选植株的全部复访文字和日期</label>':'')+
+    (shared?small('撤回会移除这座公开花园的访客足迹，私人记录保留。'):'')+
+    btn('publish',shared?'确认更新公开版':'确认公开到大家的大花园','primary'));
   const checks=Array.from($('chooser').querySelectorAll('input'));
   const selected=()=>checks.filter(box=>box.checked);
   function recount(){
@@ -1415,32 +2047,36 @@ function publicPanel(){
   if(shared){
     $('pubLink').value=url;
     $('publicLink').onclick=()=>copyValue($('publicLink'),url,$('pubLink'));
-    $('invite').onclick=()=>doTask('正在绘制邀请函…',()=>inviteCard(url,cloud.slug));
-    $('hidePublic').onclick=()=>doTask('正在撤回…',async()=>{
+    $('invite').onclick=()=>doTask('正在绘制邀请函…',()=>inviteCard(url,focusShare().slug));
+    $('hidePublic').onclick=()=>{
+      showDialog('<h2>撤回这座公开花园？</h2>'+small('这座花园的原链接和邀请函将失效，其访客足迹会一并移除。你的私人记录及其他花园保持不变。')+errorBox+btn('confirmHide','确认撤回','light danger')+btn('backPublic','返回'));
+      $('backPublic').onclick=publicPanel;
+      $('confirmHide').onclick=()=>doTask('正在撤回…',async()=>{
       const {token}=await keys(cloud.code);
-      const v=await api('hide',{token,rev:cloud.rev});
+      const v=await api('hide',{token,rev:cloud.rev,gid:gid()});
       persist(mine,{...connection(cloud.code,v),dirty:cloud.dirty});remoteError='';modal.close();reloadView();announce('已撤回，原公开链接已失效。');
-    });
+    });};
   }
   $('publish').onclick=()=>doTask('正在公开…',async()=>{
     const name=$('pubName').value.trim(),chosen=new Set(selected().map(box=>Number(box.value)));
     if(!name||!chosen.size)throw Error('请填写花园名字并选择至少一株植物。');
     const view=unpack(mine);
+    if($('includeVisits')?.checked)view.plants.forEach((p,i)=>{if(mine.plants[i].visits)p.visits=voices(mine.plants[i].visits);});
     view.name=name;view.plants=view.plants.filter((p,i)=>chosen.has(i));
     const pages=[...new Set(view.plants.map(p=>p.page))].sort((a,b)=>a-b);
     for(const item of view.plants)item.page=pages.indexOf(item.page);
-    if(name!==mine.name)persist({...mine,name},{...cloud,dirty:true});
+    if((mine.others||[]).some(o=>o.name===name))throw Error('与另一座花园同名，请换个名字。');
     if(cloud.dirty)await push();
     const {token}=await keys(cloud.code);
-    const v=await api('publish',{token,rev:cloud.rev,garden:view});
-    persist(mine,connection(cloud.code,v));remoteError='';modal.close();plazaTab='all';go('community');const publicUrl=location.origin+location.pathname+'#garden='+cloud.slug;
+    const v=await api('publish',{token,rev:cloud.rev,gid:gid(),garden:view});
+    persist(mine,connection(cloud.code,v));remoteError='';modal.close();plazaTab='all';go('community');const publicUrl=location.origin+location.pathname+'#garden='+focusShare().slug;
     panel('花园已公开','<div id="publicSuccess"><div class="mini">'+view.plants.slice(-4).map(p=>sprite(p.kind)).join('')+'</div>'+
       small('朋友现在可以看到「'+esc(name)+'」里选中的 '+chosen.size+' 株植物。其他回忆仍然私密。')+'</div>'+
       btn('invite','生成邀请函','primary')+btn('publicLink','复制公开链接')+'<input id="pubLink" readonly hidden aria-label="公开链接">'+
       small('以后可以在「管理公开花园」更新或撤回。'));
     $('pubLink').value=publicUrl;
     $('publicLink').onclick=()=>copyValue($('publicLink'),publicUrl,$('pubLink'));
-    $('invite').onclick=()=>doTask('正在绘制邀请函…',()=>inviteCard(publicUrl,cloud.slug));
+    $('invite').onclick=()=>doTask('正在绘制邀请函…',()=>inviteCard(publicUrl,focusShare().slug));
   });
 }
 
@@ -1451,8 +2087,8 @@ function share(){
   showDialog('<h2>同步与分享</h2><div class="sub">'+esc(mine.name)+' · '+mine.plants.length+' 株 · '+status()+'</div><div class="options">'+
     row('cloud','garden',cloud?'管理同步':'开启云端同步',cloud?(remoteError||'查看私人同步码，连接其他设备'):'免登录，在手机和电脑上接着种')+
     (!cloud?row('joinCloud','move','连接已有花园','输入另一台设备上的私人同步码'):'')+
-    row('public','group',cloud?.slug?'管理公开花园':'公开到大家的大花园',cloud?.slug?'生成邀请函、复制链接、更新或撤回':'确认后，大家才能看到你的回忆')+
-    row('snapshot','share','复制花园副本','包含全部回忆，发出后无法撤回')+
+    row('public','group',focusShare().slug?'管理公开花园':'公开到大家的大花园',focusShare().slug?'生成邀请函、复制链接、更新或撤回':'确认后，大家才能看到你的回忆')+
+    row('snapshot','share','复制花园副本','仅当前花园的初次记录，发出后无法撤回')+
     '</div><div class="smallrow"><button class="link" id="backup">导出备份</button><button class="link" id="import">恢复备份</button></div>');
   $('cloud').onclick=cloud?manage:startCloud;
   if(!cloud)$('joinCloud').onclick=joinCloud;
@@ -1465,7 +2101,7 @@ function snapshotPanel(){
   if(!ready)return announce('请先刷新后再分享。');
   showDialog('<h2>复制花园副本</h2><p class="sub">'+(transient?'浏览器存储不可用，请在关闭前备份。':'这份副本与公开广场彼此独立。链接可被转发，请谨慎分享。备份文件还包含私人收藏，请勿转发。')+'</p>'+
     '<form id="shareForm"><label for="nickname">花园名字</label><input maxlength="20" required id="nickname" value="'+esc(mine.name)+'">'+
-    '<p class="sub">副本包含当前全部 '+mine.plants.length+' 条回忆和高德链接。不含想吃和收藏。发出的副本无法撤回。</p>'+
+    '<p class="sub">副本只包含当前花园的 '+mine.plants.length+' 条回忆和高德链接。不含其他花园、复访足迹、想吃和收藏。发出的副本无法撤回。</p>'+
     errorBox+'<button type="submit" class="primary wide" id="copy">'+icon('share')+'复制花园链接</button>'+
     '<input readonly hidden id="sharedLink" aria-label="花园链接"></form>'+
     '<div class="smallrow"><button class="link" id="backup">导出备份</button><button class="link" id="import">恢复备份</button></div>');
@@ -1479,8 +2115,8 @@ function snapshotPanel(){
     if(!name)return warn(Error('给花园起个名字吧。'));
     $('error').textContent='';button.disabled=true;field.hidden=true;
     try{
-      if(name!==mine.name)await save({...mine,name});
-      field.value=await makeLink();
+      
+      field.value=await makeLink(name);
       try{await navigator.clipboard.writeText(field.value);button.textContent='已复制，发给朋友来逛吧';}
       catch{field.hidden=false;field.select();button.textContent='长按下方链接复制';}
     }catch(err){if(button.isConnected)warn(err);}
@@ -1498,9 +2134,9 @@ async function visitPublished(slug){
   if(!/^[a-f0-9]{32}$/.test(slug))return;
   const from=screen,hash=location.hash;
   try{
-    const view=unpack((await api('visit/'+slug)).garden);
+    const {garden:view,edition}=await loadLive(slug);
     if(screen!==from||guest||pending||planting||saving||modal.open||location.hash!==hash)return;
-    visit(view,slug);
+    visit(view,slug,edition);
     try{history.replaceState(null,'',location.pathname+'#garden='+slug);}catch{}
   }catch(e){announce(e.message,5500);}
 }
@@ -1508,20 +2144,21 @@ async function plaza(){
   const fav=plazaTab==='favorites';
   paper.innerHTML='<div class="shelf"><div class="bar"><div><h1>大家的大花园</h1><div class="sub" id="plazaStatus">正在打开花园小径…</div></div>'+
     '<div class="plazaTools"><button id="refreshPlaza" class="link">刷新</button><button id="openFile" class="light">打开花园文件</button>'+
-    '<button id="shareNow" class="primary">'+icon('share')+(cloud?.slug?'管理公开花园':'分享我的花园')+'</button></div></div>'+
+    '<button id="shareNow" class="primary">'+icon('share')+(focusShare().slug?'管理公开花园':'分享我的花园')+'</button></div></div>'+
     '<div class="tabs"><button id="allGardens" aria-pressed="'+!fav+'">随处逛逛</button><button id="favGardens" aria-pressed="'+fav+'">'+icon('heart')+'我收藏的 <em>'+friends().length+'</em></button></div>'+
     '<div class="cardgrid" id="gardens"></div></div>';
   $('allGardens').onclick=()=>{plazaTab='all';plaza();};
   $('favGardens').onclick=()=>{plazaTab='favorites';plaza();};
   $('shareNow').onclick=publicPanel;
+  $('shareNow').title='当前花园 · '+mine.name;
   $('refreshPlaza').onclick=plaza;
   $('openFile').onclick=()=>openFile(false);
   const list=$('gardens'),label=$('plazaStatus');
-  const demo=fresh();demo.name='成都的三顿饭 · 示范花园';
+  const demo=getDemo();
   function render(live){
     const rows=document.createDocumentFragment();
     if(!fav){
-      for(const g of live)gardenCard(rows,g,()=>visitPublished(g.slug),cloud?.slug===g.slug);
+      for(const g of live)gardenCard(rows,g,()=>visitPublished(g.slug),isMine(g.slug));
       if(received)gardenCard(rows,summary(received),()=>visit(received));
       gardenCard(rows,summary(demo),()=>visit(demo,'demo'));
     }else{
@@ -1547,7 +2184,7 @@ async function plaza(){
     if(!Array.isArray(gardens))throw Error();
     const valid=gardens.filter(g=>g&&/^[a-f0-9]{32}$/.test(g.slug)&&Number.isInteger(g.count)&&Array.isArray(g.kinds)&&g.kinds.every(n=>Number.isInteger(n)&&n>=0&&n<6));
     if(valid.length)render(valid);
-    label.textContent=fav?'收藏只保留花园入口，主人撤回后就无法访问。':valid.length?'最近公开的 '+valid.length+' 座花园 · 点植株收藏想吃的店':'从示范花园出发，点一株植物试试「加入想吃」。';
+    label.textContent=fav?'收藏只保留花园入口，主人撤回后就无法访问。':valid.length?'最近公开的 '+valid.length+' 座花园 · 点植株收藏想吃的店':'来示范园，给火锅店留一次足迹，让它长成大树。';
   }catch{if(label.isConnected)label.textContent='暂时无法连接广场，可稍后刷新。示范花园仍可游玩。';}
 }
 
@@ -1566,12 +2203,15 @@ function go(id){
   for(const b of document.querySelectorAll('nav button'))b.classList.toggle('active',b.id===id);
   world.hidden=id!=='home';paper.hidden=id==='home';paper.scrollTop=0;
   reloadView();
+  if(id==='home'||id==='notes')setTimeout(refreshVisitors,50);
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.id);
 $('share').onclick=share;
 $('help').onclick=()=>{
   if(planting)return;
   showDialog('<h2>在小园里散步</h2><div class="tips">'+[
+    ['garden','分园栽种','用左上角的「新增花园」创建一片草地。点花园名字切换和改名。点植物后可以把它移到另一座花园。'],
+    ['foot','常来，常结果','第一次种下就有一颗果实。每次留下足迹再添一颗，累计 3 次长成树苗，7 次长成大树。朋友在公开版上的足迹也算。'],
     ['move','去想去的地方','点草地，或用方向键、WASD 移动。点一株植物，小人会走过去翻开那段回忆。走近后也可以按 E。'],
     ['sprout','种下这顿饭','粘贴高德分享内容，写下想记住的话，选种子。点空地播种，再点水壶让它长大。'],
     ['heart','收下想吃的店','在朋友的花园点植株，加入想吃。吃过后到手账里选「想吃」，写下自己的感受。'],
@@ -1610,11 +2250,14 @@ async function boot(){
   refreshCloud();
   window.addEventListener('online',refreshCloud);
   document.addEventListener('visibilitychange',refreshCloud);
+  refreshVisitors();
+  setInterval(refreshVisitors,30000);
+  document.addEventListener('visibilitychange',refreshVisitors);
   setInterval(refreshCloud,60000);
   window.addEventListener('storage',e=>{if(e.key!==storageKey||!idle())return;try{const s=loadLocal();if(!s.garden)return;revision=s.revision;mine=privateSave(s.garden);cloud=s.cloud||null;remoteError='';currentPage=0;stop();reloadView();}catch{}});
 }
 boot();
 })();
+
 </script>
-</body>
-</html>
+</body></html>
